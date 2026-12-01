@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VetCare · Prueba de conexión</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>🐾 VetCare · Prueba de conexión</h1>
+    <p class="muted">API: <code id="api-url"></code></p>
+    <button id="probar">Probar todo</button>
+    <p class="muted small">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
+
+    <section class="card">
+      <h2>1. Backend <span class="badge" id="b-backend">—</span></h2>
+      <pre id="r-backend">Sin probar</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Base de datos <span class="badge" id="b-bd">—</span></h2>
+      <pre id="r-bd">Sin probar</pre>
+    </section>
+
+    <section class="card">
+      <h2>3. Tablas <span class="badge" id="b-tablas">—</span></h2>
+      <pre id="r-tablas">Sin probar</pre>
+    </section>
+
+    <section class="card">
+      <h2>4. Mascotas (vetcare.pets) <span class="badge" id="b-mascotas">—</span></h2>
+      <pre id="r-mascotas">Sin probar</pre>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
