@@ -7,6 +7,7 @@ dotenv.config({ path: ['.env.local', '.env'] }); // en Render se usan las variab
 import express from 'express';
 import cors from 'cors';
 import { query } from './db.js';
+import veterinariansRoutes from './routes/veterinarians.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +16,9 @@ const PORT = process.env.PORT || 3000;
 const origenes = (process.env.CORS_ORIGIN || '*').split(',').map((s) => s.trim());
 app.use(cors({ origin: origenes.includes('*') ? '*' : origenes }));
 app.use(express.json());
+
+// Rutas del módulo de veterinarios
+app.use('/api/veterinarios', veterinariansRoutes);
 
 // Raíz: confirma que el servidor está vivo (no toca la BD)
 app.get('/', (_req, res) => res.json({ ok: true, servicio: 'VetCare API' }));

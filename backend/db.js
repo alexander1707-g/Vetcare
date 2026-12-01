@@ -1,3 +1,6 @@
+import dotenv from 'dotenv';
+dotenv.config({ path: ['.env.local', '.env'] });
+
 // Conexión a PostgreSQL (Render) usando el driver estándar "pg".
 import pg from 'pg';
 
