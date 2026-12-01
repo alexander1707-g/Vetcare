@@ -1,8 +1,14 @@
-import dotenv from 'dotenv';
-dotenv.config({ path: ['.env.local', '.env'] });
-
 // Conexión a PostgreSQL (Render) usando el driver estándar "pg".
 import pg from 'pg';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+// Carga .env.local / .env AQUÍ, antes de leer las variables: los imports de ES
+// se ejecutan antes que el código de server.js, así que dotenv debe correr en este módulo.
+// La ruta se resuelve desde la carpeta backend/, sin importar desde dónde se ejecute node.
+const dir = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: [path.join(dir, '.env.local'), path.join(dir, '.env')] });
 
 const { DATABASE_URL, DB_SSL } = process.env;
 

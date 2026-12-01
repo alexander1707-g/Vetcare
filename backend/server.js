@@ -8,6 +8,7 @@ import express from 'express';
 import cors from 'cors';
 import { query } from './db.js';
 import veterinariansRoutes from './routes/veterinarians.routes.js';
+import apiRoutes from './routes/index.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -64,6 +65,9 @@ app.get('/api/mascotas', async (_req, res) => {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
+
+// Rutas modulares (reportes, etc.)
+app.use('/api', apiRoutes);
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Endpoint no encontrado' }));
 
