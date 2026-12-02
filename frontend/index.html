@@ -3,37 +3,301 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VetCare · Prueba de conexión</title>
+  <title>VetCare · Gestión Clínica y Tienda</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>🐾 VetCare · Prueba de conexión</h1>
-    <p class="muted">API: <code id="api-url"></code></p>
-    <button id="probar">Probar todo</button>
-    <p class="muted small">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🐾</span>
+        <div>
+          <strong>VetCare</strong>
+          <small>Esquema <code>vetcare</code></small>
+        </div>
+      </div>
 
-    <section class="card">
-      <h2>1. Backend <span class="badge" id="b-backend">—</span></h2>
-      <pre id="r-backend">Sin probar</pre>
-    </section>
+      <nav class="menu">
+        <button type="button" class="menu-item active" data-tab="conexion">🔌 Diagnóstico y Conexión</button>
+        <button type="button" class="menu-item" data-tab="mascotas">🐶 Mascotas y Clientes</button>
+        <button type="button" class="menu-item" data-tab="veterinarios">🩺 Veterinarios y Citas</button>
+        <button type="button" class="menu-item" data-tab="vacunacion">💉 Vacunación</button>
+        <button type="button" class="menu-item" data-tab="tienda">🛒 Tienda y Ventas</button>
+      </nav>
 
-    <section class="card">
-      <h2>2. Base de datos <span class="badge" id="b-bd">—</span></h2>
-      <pre id="r-bd">Sin probar</pre>
-    </section>
+      <div class="sidebar-footer">
+        <span class="muted small">API conectada:</span>
+        <code id="api-url"></code>
+      </div>
+    </aside>
 
-    <section class="card">
-      <h2>3. Tablas <span class="badge" id="b-tablas">—</span></h2>
-      <pre id="r-tablas">Sin probar</pre>
-    </section>
+    <main class="content">
+      <!-- TAB 1: DIAGNÓSTICO ORIGINAL MEJORADO -->
+      <section id="tab-conexion" class="tab-panel active">
+        <div class="page-header">
+          <div>
+            <h1>🐾 VetCare · Prueba de conexión</h1>
+            <p class="muted small">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
+          </div>
+          <button type="button" id="probar">Probar todo</button>
+        </div>
 
-    <section class="card">
-      <h2>4. Mascotas (vetcare.pets) <span class="badge" id="b-mascotas">—</span></h2>
-      <pre id="r-mascotas">Sin probar</pre>
-    </section>
-  </main>
+        <div class="cards-grid">
+          <article class="card">
+            <h2>1. Backend <span class="badge" id="b-backend">—</span></h2>
+            <pre id="r-backend">Sin probar</pre>
+          </article>
+
+          <article class="card">
+            <h2>2. Base de datos <span class="badge" id="b-bd">—</span></h2>
+            <pre id="r-bd">Sin probar</pre>
+          </article>
+
+          <article class="card">
+            <h2>3. Tablas <span class="badge" id="b-tablas">—</span></h2>
+            <pre id="r-tablas">Sin probar</pre>
+          </article>
+
+          <article class="card">
+            <h2>4. Mascotas (vetcare.pets) <span class="badge" id="b-mascotas">—</span></h2>
+            <pre id="r-mascotas">Sin probar</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: MASCOTAS Y CLIENTES (DDL: clients, species, breeds, pets) -->
+      <section id="tab-mascotas" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>🐶 Mascotas (<code>vetcare.pets</code>)</h1>
+            <p class="muted small">Conectado a <code>GET /api/mascotas</code> y listo para campos de raza, sexo, peso y estado.</p>
+          </div>
+          <button type="button" id="btn-refrescar-mascotas" class="btn-secondary">Actualizar mascotas</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Cliente / Raza / Especie</th>
+                  <th>Sexo</th>
+                  <th>Peso (kg)</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-mascotas">
+                <tr><td colspan="6" class="muted">Aún no se han cargado mascotas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registro rápido de Mascota y Cliente (según DDL)</h2>
+          <form id="form-mascota" class="form-grid">
+            <label>
+              Nombre mascota (<code>pets.name</code>) *
+              <input type="text" name="name" maxlength="60" required placeholder="Ej: Max">
+            </label>
+            <label>
+              Sexo (<code>pets.sex</code>) *
+              <select name="sex" required>
+                <option value="Macho">Macho</option>
+                <option value="Hembra">Hembra</option>
+              </select>
+            </label>
+            <label>
+              ID Raza (<code>pets.breed_id</code>) *
+              <input type="number" name="breed_id" min="1" required placeholder="Ej: 1">
+            </label>
+            <label>
+              ID Cliente (<code>pets.client_id</code>) *
+              <input type="number" name="client_id" min="1" required placeholder="Ej: 2">
+            </label>
+            <label>
+              Peso kg (<code>pets.weight_kg &gt; 0</code>)
+              <input type="number" name="weight_kg" step="0.01" min="0.01" placeholder="Ej: 12.50">
+            </label>
+            <label>
+              Fecha nacimiento (<code>&lt;= hoy</code>)
+              <input type="date" name="birth_date">
+            </label>
+            <label>
+              Color (<code>pets.color</code>)
+              <input type="text" name="color" maxlength="40" placeholder="Ej: Dorado">
+            </label>
+            <div class="form-actions">
+              <button type="submit">Enviar a <code>POST /api/mascotas</code></button>
+            </div>
+          </form>
+          <p id="msg-mascota" class="muted small"></p>
+        </div>
+      </section>
+
+      <!-- TAB 3: VETERINARIOS Y CITAS (DDL: specialties, veterinarians, appointments, services) -->
+      <section id="tab-veterinarios" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>🩺 Veterinarios (<code>vetcare.veterinarians</code>)</h1>
+            <p class="muted small">Consume <code>GET /api/veterinarios</code> expuesto en tu backend.</p>
+          </div>
+          <button type="button" id="btn-refrescar-vets" class="btn-secondary">Actualizar veterinarios</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tarjeta Prof.</th>
+                  <th>Nombre</th>
+                  <th>Especialidad</th>
+                  <th>Teléfono / Correo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vets">
+                <tr><td colspan="6" class="muted">Haz clic en "Actualizar veterinarios" para consultar.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Agendar Cita (<code>vetcare.appointments</code>)</h2>
+          <p class="muted small">Estados permitidos por el DDL: <code>Programada</code>, <code>Completada</code>, <code>Cancelada</code>.</p>
+          <form id="form-cita" class="form-grid">
+            <label>
+              ID Mascota (<code>pet_id</code>) *
+              <input type="number" name="pet_id" min="1" required>
+            </label>
+            <label>
+              ID Veterinario (<code>veterinarian_id</code>) *
+              <input type="number" name="veterinarian_id" min="1" required>
+            </label>
+            <label>
+              Fecha y hora (<code>scheduled_at</code>) *
+              <input type="datetime-local" name="scheduled_at" required>
+            </label>
+            <label>
+              Estado (<code>status</code>)
+              <select name="status">
+                <option value="Programada">Programada</option>
+                <option value="Completada">Completada</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </label>
+            <label class="full">
+              Motivo (<code>reason</code>) *
+              <input type="text" name="reason" maxlength="200" required placeholder="Ej: Chequeo general">
+            </label>
+            <label class="full">
+              Notas (<code>notes</code>)
+              <textarea name="notes" rows="2" placeholder="Observaciones clínicas..."></textarea>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Enviar a <code>POST /api/citas</code></button>
+            </div>
+          </form>
+          <p id="msg-cita" class="muted small"></p>
+        </div>
+      </section>
+
+      <!-- TAB 4: VACUNACIÓN (DDL: vaccines, vaccinations) -->
+      <section id="tab-vacunacion" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>💉 Vacunación (<code>vetcare.vaccinations</code>)</h1>
+            <p class="muted small">Validación DDL: <code>next_dose_on</code> debe ser posterior a <code>applied_on</code>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registrar aplicación de vacuna</h2>
+          <form id="form-vacuna" class="form-grid">
+            <label>
+              ID Mascota (<code>pet_id</code>) *
+              <input type="number" name="pet_id" min="1" required>
+            </label>
+            <label>
+              ID Vacuna (<code>vaccine_id</code>) *
+              <input type="number" name="vaccine_id" min="1" required>
+            </label>
+            <label>
+              ID Veterinario (<code>veterinarian_id</code>) *
+              <input type="number" name="veterinarian_id" min="1" required>
+            </label>
+            <label>
+              Lote (<code>batch_number</code>) *
+              <input type="text" name="batch_number" maxlength="30" required placeholder="Ej: L2026-9901">
+            </label>
+            <label>
+              Fecha aplicación (<code>applied_on</code>) *
+              <input type="date" name="applied_on" required>
+            </label>
+            <label>
+              Próxima dosis (<code>next_dose_on</code>)
+              <input type="date" name="next_dose_on">
+            </label>
+            <div class="form-actions">
+              <button type="submit">Enviar a <code>POST /api/vacunaciones</code></button>
+            </div>
+          </form>
+          <p id="msg-vacuna" class="muted small"></p>
+        </div>
+      </section>
+
+      <!-- TAB 5: TIENDA Y VENTAS (DDL: categories, suppliers, products, sales, sale_items) -->
+      <section id="tab-tienda" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h1>🛒 Tienda y Ventas (<code>vetcare.sales</code>)</h1>
+            <p class="muted small">Métodos de pago DDL: <code>Efectivo</code>, <code>Tarjeta</code>, <code>Transferencia</code>, <code>Nequi</code>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registrar Venta</h2>
+          <form id="form-venta" class="form-grid">
+            <label>
+              ID Cliente (<code>client_id</code>) *
+              <input type="number" name="client_id" min="1" required>
+            </label>
+            <label>
+              Método de pago (<code>payment_method</code>) *
+              <select name="payment_method" required>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Nequi">Nequi</option>
+              </select>
+            </label>
+            <label>
+              ID Producto (<code>product_id</code>) *
+              <input type="number" name="product_id" min="1" required>
+            </label>
+            <label>
+              Cantidad (<code>quantity &gt; 0</code>) *
+              <input type="number" name="quantity" min="1" value="1" required>
+            </label>
+            <label>
+              Precio unitario (<code>unit_price &gt; 0</code>) *
+              <input type="number" name="unit_price" step="0.01" min="0.01" required>
+            </label>
+            <div class="form-actions">
+              <button type="submit">Enviar a <code>POST /api/ventas</code></button>
+            </div>
+          </form>
+          <p id="msg-venta" class="muted small"></p>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
