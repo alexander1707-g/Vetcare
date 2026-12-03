@@ -3,37 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VetCare · Prueba de conexión</title>
+  <title>VetCare</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>🐾 VetCare · Prueba de conexión</h1>
-    <p class="muted">API: <code id="api-url"></code></p>
-    <button id="probar">Probar todo</button>
-    <p class="muted small">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🐾</span>
+        <div>
+          <strong>VetCare</strong>
+          <small>Esquema <code>vetcare</code></small>
+        </div>
+      </div>
 
-    <section class="card">
-      <h2>1. Backend <span class="badge" id="b-backend">—</span></h2>
-      <pre id="r-backend">Sin probar</pre>
-    </section>
+      <nav class="nav">
+        <button class="nav-item active" data-view="diagnostico">🔌 Diagnóstico y Conexión</button>
+        <button class="nav-item" data-view="veterinarios">🩺 Veterinarios y Citas</button>
+      </nav>
 
-    <section class="card">
-      <h2>2. Base de datos <span class="badge" id="b-bd">—</span></h2>
-      <pre id="r-bd">Sin probar</pre>
-    </section>
+      <div class="api-box">
+        <span>API conectada:</span>
+        <code id="api-url"></code>
+      </div>
+    </aside>
 
-    <section class="card">
-      <h2>3. Tablas <span class="badge" id="b-tablas">—</span></h2>
-      <pre id="r-tablas">Sin probar</pre>
-    </section>
+    <main class="content">
+      <!-- ============ Vista 1: Diagnóstico y Conexión ============ -->
+      <section class="view" id="view-diagnostico">
+        <header class="view-header">
+          <div>
+            <h1>🔌 Diagnóstico y Conexión</h1>
+            <p class="muted">Verifica que el frontend, el backend y la base de datos estén comunicados.</p>
+          </div>
+          <button id="probar" class="btn">Probar todo</button>
+        </header>
+        <p class="muted small">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
 
-    <section class="card">
-      <h2>4. Mascotas (vetcare.pets) <span class="badge" id="b-mascotas">—</span></h2>
-      <pre id="r-mascotas">Sin probar</pre>
-    </section>
-  </main>
+        <div class="card">
+          <h2>1. Backend <span class="badge" id="b-backend">—</span></h2>
+          <pre id="r-backend">Sin probar</pre>
+        </div>
+        <div class="card">
+          <h2>2. Base de datos <span class="badge" id="b-bd">—</span></h2>
+          <pre id="r-bd">Sin probar</pre>
+        </div>
+        <div class="card">
+          <h2>3. Tablas <span class="badge" id="b-tablas">—</span></h2>
+          <pre id="r-tablas">Sin probar</pre>
+        </div>
+        <div class="card">
+          <h2>4. Mascotas (vetcare.pets) <span class="badge" id="b-mascotas">—</span></h2>
+          <pre id="r-mascotas">Sin probar</pre>
+        </div>
+      </section>
+
+      <!-- ============ Vista 2: Veterinarios ============ -->
+      <section class="view" id="view-veterinarios" hidden>
+        <header class="view-header">
+          <div>
+            <h1>🩺 Veterinarios <code>vetcare.veterinarians</code></h1>
+            <p class="muted small">Consume <code>GET /api/veterinarios</code> expuesto en tu backend.</p>
+          </div>
+          <button id="btn-vets" class="btn">Actualizar veterinarios</button>
+        </header>
+
+        <div class="card table-card">
+          <p id="vets-estado" class="muted">Cargando…</p>
+          <div class="table-wrap">
+            <table id="vets-tabla" hidden>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tarjeta Prof.</th>
+                  <th>Nombre</th>
+                  <th>Especialidad</th>
+                  <th>Teléfono / Correo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="vets-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
