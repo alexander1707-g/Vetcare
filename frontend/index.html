@@ -69,6 +69,30 @@
           <button id="btn-vets" class="btn">Actualizar veterinarios</button>
         </header>
 
+        <div class="card toolbar">
+          <div class="field grow">
+            <label for="vets-buscar">Buscar</label>
+            <div class="search-row">
+              <select id="vets-campo" aria-label="Buscar por">
+                <option value="veterinario">Por veterinario</option>
+                <option value="cliente">Por cliente</option>
+              </select>
+              <input id="vets-buscar" type="search" placeholder="Escribe un nombre…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="vets-limite">Mostrar</label>
+            <select id="vets-limite">
+              <option value="5">5 filas</option>
+              <option value="10" selected>10 filas</option>
+              <option value="25">25 filas</option>
+              <option value="50">50 filas</option>
+              <option value="0">Todas</option>
+            </select>
+          </div>
+          <button id="vets-limpiar" class="btn btn-ghost" type="button">Limpiar</button>
+        </div>
+
         <div class="card table-card">
           <p id="vets-estado" class="muted">Cargando…</p>
           <div class="table-wrap">
@@ -87,6 +111,7 @@
               <tbody id="vets-body"></tbody>
             </table>
           </div>
+          <p id="vets-contador" class="muted small" hidden></p>
         </div>
       </section>
     </main>

@@ -47,6 +47,19 @@ tbody tr:hover { background: #f8fafc; }
 .pill.inactivo { background: #ffd6d6; color: #8a1c1c; }
 .error-msg { color: #8a1c1c; }
 
+/* Barra de búsqueda y límite */
+.toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.grow { flex: 1; min-width: 260px; }
+.field label { font-size: .8rem; font-weight: 600; color: #3e4c59; }
+.search-row { display: flex; gap: 8px; }
+.toolbar input, .toolbar select { font: inherit; padding: 9px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; }
+.toolbar input { flex: 1; min-width: 0; }
+.toolbar input:focus, .toolbar select:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+.btn-ghost { background: #e4e7eb; color: #1f2933; }
+.btn-ghost:hover { background: #cbd2d9; }
+#vets-contador { margin: 12px 0 0; }
+
 /* Móvil: la barra lateral pasa arriba */
 @media (max-width: 760px) {
   .layout { flex-direction: column; }
