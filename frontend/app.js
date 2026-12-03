@@ -56,7 +56,7 @@ $('probar').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-/* ---------- Vista 2: Veterinarios (GET /api/veterinarios) ---------- */
+/* ---------- Vista 2: Veterinarios y Citas (GET /api/veterinarios con JOIN) ---------- */
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -74,23 +74,29 @@ async function cargarVeterinarios() {
     const { res, json } = await pedir('/api/veterinarios');
     if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
 
+    const fecha = (f) =>
+      f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+
     $('vets-body').innerHTML = json.data
-      .map(
-        (v) => `
+      .map((v) => {
+        const sinCita = v.appointment_id == null;
+        const clase = { Programada: 'activo', Completada: 'activo', Cancelada: 'inactivo' }[v.appointment_status] || '';
+        return `
         <tr>
-          <td>${esc(v.id)}</td>
-          <td>${esc(v.professional_card)}</td>
-          <td><strong>${esc(v.first_name)} ${esc(v.last_name)}</strong></td>
+          <td><strong>${esc(v.first_name)} ${esc(v.last_name)}</strong><br><span class="muted small">Tarj. ${esc(v.professional_card)}</span></td>
           <td>${esc(v.specialty)}</td>
-          <td>${esc(v.phone)} · ${esc(v.email)}</td>
-          <td><span class="pill ${v.is_active ? 'activo' : 'inactivo'}">${v.is_active ? 'Activo' : 'Inactivo'}</span></td>
-        </tr>`
-      )
+          <td>${sinCita ? '<span class="muted">Sin citas</span>' : esc(fecha(v.scheduled_at))}</td>
+          <td>${sinCita ? '—' : esc(v.pet_name)}</td>
+          <td>${sinCita ? '—' : `${esc(v.client_first_name)} ${esc(v.client_last_name)}<br><span class="muted small">${esc(v.client_phone)}</span>`}</td>
+          <td>${sinCita ? '—' : esc(v.reason)}</td>
+          <td>${sinCita ? '—' : `<span class="pill ${clase}">${esc(v.appointment_status)}</span>`}</td>
+        </tr>`;
+      })
       .join('');
 
     vetsCargados = true;
     if (json.data.length === 0) {
-      estado.textContent = 'No hay veterinarios registrados.';
+      estado.textContent = 'No hay veterinarios ni citas registradas.';
     } else {
       estado.hidden = true;
       tabla.hidden = false;

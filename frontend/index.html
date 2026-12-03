@@ -63,7 +63,7 @@
       <section class="view" id="view-veterinarios" hidden>
         <header class="view-header">
           <div>
-            <h1>🩺 Veterinarios <code>vetcare.veterinarians</code></h1>
+            <h1>🩺 Veterinarios y Citas <code>veterinarians · appointments · pets · clients</code></h1>
             <p class="muted small">Consume <code>GET /api/veterinarios</code> expuesto en tu backend.</p>
           </div>
           <button id="btn-vets" class="btn">Actualizar veterinarios</button>
@@ -75,12 +75,13 @@
             <table id="vets-tabla" hidden>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Tarjeta Prof.</th>
-                  <th>Nombre</th>
+                  <th>Veterinario</th>
                   <th>Especialidad</th>
-                  <th>Teléfono / Correo</th>
-                  <th>Estado</th>
+                  <th>Fecha de la cita</th>
+                  <th>Mascota</th>
+                  <th>Cliente</th>
+                  <th>Motivo</th>
+                  <th>Estado cita</th>
                 </tr>
               </thead>
               <tbody id="vets-body"></tbody>
