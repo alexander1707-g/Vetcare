@@ -155,4 +155,16 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Neon (ya no se usa: la conexión es por "pg" con DATABASE_URL)
+neon.ts
 .neon
+.neon/
+neon.json
+.env.local
+**/.env.local
+
+# Package.json de la raíz (solo tenía dependencias de Neon; el backend tiene el suyo)
+/package.json
+/package-lock.json
+/node_modules/
