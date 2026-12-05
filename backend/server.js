@@ -16,7 +16,7 @@ const PORT = process.env.PORT || 3000;
 // CORS: permite que el front (Vercel) llame a esta API
 const origenes = (process.env.CORS_ORIGIN || '*').split(',').map((s) => s.trim());
 app.use(cors({ origin: origenes.includes('*') ? '*' : origenes }));
-app.use(express.json());
+app.use(express.json({ strict: false }));
 
 // Rutas del módulo de veterinarios
 app.use('/api/veterinarios', veterinariansRoutes);
