@@ -56,17 +56,16 @@ $('probar').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-/* ---------- Vista 2: Veterinarios y Citas (GET /api/veterinarios con JOIN) ---------- */
+/* ---------- Vista 2: Veterinarios y Citas (GET /api/veterinarios con JOIN y paginación) ---------- */
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let vetsDatos = [];
-
-const normalizar = (t) =>
-  String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-
 const fechaCita = (f) =>
   f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+
+let paginaActual = 1;
+let totalPaginas = 1;
+let ultimaPeticion = 0; // descarta respuestas viejas si el usuario sigue escribiendo
 
 function filaVeterinario(v) {
   const sinCita = v.appointment_id == null;
@@ -83,82 +82,83 @@ function filaVeterinario(v) {
     </tr>`;
 }
 
-// Aplica búsqueda (por veterinario o por cliente) y el límite de filas
-function renderVeterinarios() {
-  const texto = normalizar($('vets-buscar').value);
-  const campo = $('vets-campo').value;
-  const limite = Number($('vets-limite').value);
+// Pide al backend UNA página; la búsqueda y el límite se filtran en SQL (LIMIT/OFFSET)
+async function cargarVeterinarios(pagina = 1) {
+  const idPeticion = ++ultimaPeticion;
   const estado = $('vets-estado');
   const tabla = $('vets-tabla');
-  const contador = $('vets-contador');
-
-  const filtrados = vetsDatos.filter((v) => {
-    if (!texto) return true;
-    const nombre =
-      campo === 'cliente'
-        ? `${v.client_first_name ?? ''} ${v.client_last_name ?? ''}`
-        : `${v.first_name} ${v.last_name}`;
-    return normalizar(nombre).includes(texto);
-  });
-
-  const visibles = limite > 0 ? filtrados.slice(0, limite) : filtrados;
-  $('vets-body').innerHTML = visibles.map(filaVeterinario).join('');
-
-  if (filtrados.length === 0) {
-    tabla.hidden = true;
-    contador.hidden = true;
-    estado.hidden = false;
-    estado.className = 'muted';
-    estado.textContent = vetsDatos.length === 0
-      ? 'No hay veterinarios ni citas registradas.'
-      : `Sin resultados para "${$('vets-buscar').value}" en ${campo === 'cliente' ? 'clientes' : 'veterinarios'}.`;
-    return;
-  }
-
-  estado.hidden = true;
-  tabla.hidden = false;
-  contador.hidden = false;
-  contador.textContent = `Mostrando ${visibles.length} de ${filtrados.length} filas` +
-    (filtrados.length !== vetsDatos.length ? ` (filtradas de ${vetsDatos.length})` : '');
-}
-
-async function cargarVeterinarios() {
-  const btn = $('btn-vets');
-  const estado = $('vets-estado');
-  const tabla = $('vets-tabla');
-  btn.disabled = true;
-  tabla.hidden = true;
-  $('vets-contador').hidden = true;
+  $('btn-vets').disabled = true;
   estado.hidden = false;
   estado.className = 'muted';
   estado.textContent = 'Cargando veterinarios… (si el backend estaba dormido puede tardar ~50 s)';
 
   try {
-    const { res, json } = await pedir('/api/veterinarios');
+    const params = new URLSearchParams({
+      q: $('vets-buscar').value.trim(),
+      campo: $('vets-campo').value,
+      limite: $('vets-limite').value,
+      pagina,
+    });
+    const { res, json } = await pedir('/api/veterinarios?' + params);
+    if (idPeticion !== ultimaPeticion) return;
     if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
 
-    vetsDatos = json.data;
     vetsCargados = true;
-    renderVeterinarios();
+    paginaActual = json.pagina;
+    totalPaginas = json.paginas;
+
+    if (json.total === 0) {
+      tabla.hidden = true;
+      $('vets-contador').hidden = true;
+      $('vets-paginacion').hidden = true;
+      estado.textContent = $('vets-buscar').value.trim()
+        ? `Sin resultados para "${$('vets-buscar').value.trim()}" en ${$('vets-campo').value === 'cliente' ? 'clientes' : 'veterinarios'}.`
+        : 'No hay veterinarios ni citas registradas.';
+      return;
+    }
+
+    $('vets-body').innerHTML = json.data.map(filaVeterinario).join('');
+    estado.hidden = true;
+    tabla.hidden = false;
+
+    const desde = (json.pagina - 1) * json.limite + 1;
+    const hasta = desde + json.data.length - 1;
+    $('vets-contador').hidden = false;
+    $('vets-contador').textContent = `Mostrando ${desde}–${hasta} de ${json.total} filas`;
+
+    $('vets-paginacion').hidden = json.paginas <= 1;
+    $('vets-info').textContent = `Página ${json.pagina} de ${json.paginas}`;
+    $('vets-primera').disabled = $('vets-anterior').disabled = json.pagina <= 1;
+    $('vets-siguiente').disabled = $('vets-ultima').disabled = json.pagina >= json.paginas;
   } catch (err) {
+    if (idPeticion !== ultimaPeticion) return;
+    tabla.hidden = true;
     estado.className = 'error-msg';
     estado.textContent = `No se pudo cargar: ${err.message}. (¿URL correcta en config.js? ¿CORS? ¿backend encendido?)`;
   } finally {
-    btn.disabled = false;
+    if (idPeticion === ultimaPeticion) $('btn-vets').disabled = false;
   }
 }
 
-$('btn-vets').addEventListener('click', cargarVeterinarios);
-$('vets-buscar').addEventListener('input', renderVeterinarios);
+let temporizador;
+$('btn-vets').addEventListener('click', () => cargarVeterinarios(paginaActual));
+$('vets-buscar').addEventListener('input', () => {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => cargarVeterinarios(1), 300); // espera a que termine de escribir
+});
 $('vets-campo').addEventListener('change', () => {
   $('vets-buscar').placeholder = $('vets-campo').value === 'cliente' ? 'Nombre del cliente…' : 'Nombre del veterinario…';
-  renderVeterinarios();
+  cargarVeterinarios(1);
 });
-$('vets-limite').addEventListener('change', renderVeterinarios);
+$('vets-limite').addEventListener('change', () => cargarVeterinarios(1));
 $('vets-limpiar').addEventListener('click', () => {
   $('vets-buscar').value = '';
   $('vets-campo').value = 'veterinario';
   $('vets-limite').value = '10';
   $('vets-buscar').placeholder = 'Nombre del veterinario…';
-  renderVeterinarios();
+  cargarVeterinarios(1);
 });
+$('vets-primera').addEventListener('click', () => cargarVeterinarios(1));
+$('vets-anterior').addEventListener('click', () => cargarVeterinarios(paginaActual - 1));
+$('vets-siguiente').addEventListener('click', () => cargarVeterinarios(paginaActual + 1));
+$('vets-ultima').addEventListener('click', () => cargarVeterinarios(totalPaginas));
