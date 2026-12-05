@@ -1,17 +1,25 @@
 import { Router } from 'express';
 
 import {
-  veterinariosPorEspecialidad,
+  citasRecientes,
   veterinariosSinCitas,
   citasPorVeterinario,
-  veterinariosConMasDeCincoCitas
+  veterinariosCon20OMasCitasCompletadas
 } from '../controllers/veterinarians.reportes.controller.js';
 
 const router = Router();
 
-router.get('/veterinarios-por-especialidad', veterinariosPorEspecialidad);
+router.get('/citas-recientes', citasRecientes);
+router.get('/veterinarios-por-especialidad', citasRecientes);
 router.get('/veterinarios-sin-citas', veterinariosSinCitas);
 router.get('/citas-por-veterinario', citasPorVeterinario);
-router.get('/veterinarios-mas-de-cinco-citas', veterinariosConMasDeCincoCitas);
+router.get(
+  '/veterinarios-con-20-o-mas-citas-completadas',
+  veterinariosCon20OMasCitasCompletadas
+);
+router.get(
+  '/veterinarios-mas-de-cinco-citas',
+  veterinariosCon20OMasCitasCompletadas
+);
 
 export default router;

@@ -1,15 +1,15 @@
 import { responderLista } from '../utils/manejarRespuesta.js';
 
 import {
-  obtenerVeterinariosPorEspecialidad,
+  obtenerCitasRecientes,
   obtenerVeterinariosSinCitas,
   obtenerCitasPorVeterinario,
-  obtenerVeterinariosConMasDeCincoCitas
+  obtenerVeterinariosCon20OMasCitasCompletadas
 } from '../models/veterinarians.reportes.model.js';
 
-export const veterinariosPorEspecialidad = responderLista(
-  'reporte veterinarios-por-especialidad',
-  obtenerVeterinariosPorEspecialidad
+export const citasRecientes = responderLista(
+  'reporte citas-recientes',
+  obtenerCitasRecientes
 );
 
 export const veterinariosSinCitas = responderLista(
@@ -22,7 +22,7 @@ export const citasPorVeterinario = responderLista(
   obtenerCitasPorVeterinario
 );
 
-export const veterinariosConMasDeCincoCitas = responderLista(
-  'reporte veterinarios-mas-de-cinco-citas',
-  obtenerVeterinariosConMasDeCincoCitas
+export const veterinariosCon20OMasCitasCompletadas = responderLista(
+  'reporte veterinarios-con-20-o-mas-citas-completadas',
+  obtenerVeterinariosCon20OMasCitasCompletadas
 );

@@ -1,68 +1,87 @@
+ // SQL de los reportes de veterinarios.
 
- // SQL de los reportes de veterinarios. Cada consulta es una constante,
-// escrita a mano y sin concatenación de texto.
+// 1. INNER JOIN de 5 tablas
+// Pregunta: ¿Cuáles son las 50 citas más recientes de la clínica,
+// con el veterinario, su especialidad, la mascota y el dueño?
 
-// 1. INNER JOIN de 3 tablas
-// Pregunta: ¿Qué veterinarios trabajan en la clínica y cuál es su especialidad?
-export const VETERINARIOS_POR_ESPECIALIDAD = `
+export const CITAS_RECIENTES = `
   SELECT
-      veterinario.id AS id_veterinario,
-      veterinario.document_number AS documento,
-      veterinario.professional_card AS tarjeta_profesional,
-      veterinario.first_name || ' ' || veterinario.last_name AS veterinario,
-      especialidad.name AS especialidad,
-      veterinario.phone AS telefono,
-      veterinario.email AS correo,
-      veterinario.hire_date AS fecha_contratacion,
-      veterinario.is_active AS estado
-  FROM vetcare.veterinarians veterinario
-  INNER JOIN vetcare.specialties especialidad ON veterinario.specialty_id = especialidad.id
-  ORDER BY especialidad ASC, veterinario ASC
+      veterinario.first_name || ' ' || veterinario.last_name AS veterinarian,
+      especialidad.name AS specialty,
+      TO_CHAR(cita.scheduled_at, 'YYYY-MM-DD HH24:MI') AS scheduled_at,
+      cita.status AS status,
+      mascota.name AS pet,
+      cliente.first_name || ' ' || cliente.last_name AS owner
+  FROM vetcare.veterinarians AS veterinario
+  INNER JOIN vetcare.specialties AS especialidad
+      ON veterinario.specialty_id = especialidad.id
+  INNER JOIN vetcare.appointments AS cita
+      ON cita.veterinarian_id = veterinario.id
+  INNER JOIN vetcare.pets AS mascota
+      ON cita.pet_id = mascota.id
+  INNER JOIN vetcare.clients AS cliente
+      ON mascota.client_id = cliente.id
+  ORDER BY cita.scheduled_at DESC
+  LIMIT 50
 `;
 
 // 2. LEFT JOIN
-// Pregunta: ¿Qué veterinarios no tienen citas médicas asignadas?
+// Pregunta: ¿Qué veterinarios no tienen ninguna cita asignada?
 export const VETERINARIOS_SIN_CITAS = `
   SELECT
-      veterinario.id AS id_veterinario,
-      veterinario.first_name || ' ' || veterinario.last_name AS veterinario,
-      especialidad.name AS especialidad,
-      veterinario.phone AS telefono,
-      veterinario.email AS correo
-  FROM vetcare.veterinarians veterinario
-  INNER JOIN vetcare.specialties especialidad ON veterinario.specialty_id = especialidad.id
-  LEFT JOIN vetcare.appointments cita ON veterinario.id = cita.veterinarian_id
+      veterinario.id AS id,
+      veterinario.first_name || ' ' || veterinario.last_name AS veterinarian,
+      especialidad.name AS specialty,
+      veterinario.phone AS phone,
+      veterinario.is_active AS is_active
+  FROM vetcare.veterinarians AS veterinario
+  INNER JOIN vetcare.specialties AS especialidad
+      ON veterinario.specialty_id = especialidad.id
+  LEFT JOIN vetcare.appointments AS cita
+      ON cita.veterinarian_id = veterinario.id
   WHERE cita.id IS NULL
-  ORDER BY veterinario ASC
+  ORDER BY veterinario.last_name ASC
 `;
 
 // 3. Función de agregación + GROUP BY
-// Pregunta: ¿Cuántas citas médicas ha atendido cada veterinario?
+// Pregunta: ¿Cuántas citas tiene registradas cada veterinario y cuál es la fecha más reciente en su calendario?
 export const CITAS_POR_VETERINARIO = `
   SELECT
-      veterinario.id AS id_veterinario,
-      veterinario.first_name || ' ' || veterinario.last_name AS veterinario,
-      especialidad.name AS especialidad,
-      COUNT(cita.id) AS total_citas
-  FROM vetcare.veterinarians veterinario
-  INNER JOIN vetcare.specialties especialidad ON veterinario.specialty_id = especialidad.id
-  LEFT JOIN vetcare.appointments cita ON veterinario.id = cita.veterinarian_id
-  GROUP BY veterinario.id, veterinario.first_name, veterinario.last_name, especialidad.name
-  ORDER BY total_citas DESC, veterinario ASC
+      veterinario.first_name || ' ' || veterinario.last_name AS veterinarian,
+      especialidad.name AS specialty,
+      COUNT(cita.id) AS total_appointments,
+      TO_CHAR(MAX(cita.scheduled_at), 'YYYY-MM-DD') AS last_appointment
+  FROM vetcare.veterinarians AS veterinario
+  INNER JOIN vetcare.specialties AS especialidad
+      ON veterinario.specialty_id = especialidad.id
+  LEFT JOIN vetcare.appointments AS cita
+      ON cita.veterinarian_id = veterinario.id
+  GROUP BY
+      veterinario.id,
+      veterinario.first_name,
+      veterinario.last_name,
+      especialidad.name
+  ORDER BY total_appointments DESC, veterinarian ASC
 `;
 
 // 4. GROUP BY + HAVING
-// Pregunta: ¿Qué veterinarios han atendido más de cinco citas médicas?
-export const VETERINARIOS_CON_MAS_DE_CINCO_CITAS = `
+// Pregunta: ¿Qué veterinarios han completado 20 citas o más?
+export const VETERINARIOS_CON_20_O_MAS_CITAS_COMPLETADAS = `
   SELECT
-      veterinario.id AS id_veterinario,
-      veterinario.first_name || ' ' || veterinario.last_name AS veterinario,
-      especialidad.name AS especialidad,
-      COUNT(cita.id) AS cantidad_citas
-  FROM vetcare.veterinarians veterinario
-  INNER JOIN vetcare.specialties especialidad ON veterinario.specialty_id = especialidad.id
-  INNER JOIN vetcare.appointments cita ON veterinario.id = cita.veterinarian_id
-  GROUP BY veterinario.id, veterinario.first_name, veterinario.last_name, especialidad.name
-  HAVING COUNT(cita.id) > 5
-  ORDER BY cantidad_citas DESC
+      veterinario.first_name || ' ' || veterinario.last_name AS veterinarian,
+      especialidad.name AS specialty,
+      COUNT(cita.id) AS completed_appointments
+  FROM vetcare.veterinarians AS veterinario
+  INNER JOIN vetcare.specialties AS especialidad
+      ON veterinario.specialty_id = especialidad.id
+  INNER JOIN vetcare.appointments AS cita
+      ON cita.veterinarian_id = veterinario.id
+  WHERE cita.status = 'Completada'
+  GROUP BY
+      veterinario.id,
+      veterinario.first_name,
+      veterinario.last_name,
+      especialidad.name
+  HAVING COUNT(cita.id) >= 20
+  ORDER BY completed_appointments DESC
 `;
