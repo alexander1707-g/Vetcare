@@ -69,3 +69,6 @@ tbody tr:hover { background: #f8fafc; }
   .content { padding: 18px 12px 40px; }
   .view-header { flex-direction: column; }
 }
+/* Paginación */
+.paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.paginacion .btn:disabled { opacity: .45; cursor: not-allowed; }

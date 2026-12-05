@@ -87,7 +87,6 @@
               <option value="10" selected>10 filas</option>
               <option value="25">25 filas</option>
               <option value="50">50 filas</option>
-              <option value="0">Todas</option>
             </select>
           </div>
           <button id="vets-limpiar" class="btn btn-ghost" type="button">Limpiar</button>
@@ -112,6 +111,13 @@
             </table>
           </div>
           <p id="vets-contador" class="muted small" hidden></p>
+          <nav id="vets-paginacion" class="paginacion" aria-label="Paginación" hidden>
+            <button id="vets-primera" class="btn btn-ghost" type="button" aria-label="Primera página">« Primera</button>
+            <button id="vets-anterior" class="btn btn-ghost" type="button">‹ Anterior</button>
+            <span id="vets-info" class="muted" aria-live="polite"></span>
+            <button id="vets-siguiente" class="btn btn-ghost" type="button">Siguiente ›</button>
+            <button id="vets-ultima" class="btn btn-ghost" type="button" aria-label="Última página">Última »</button>
+          </nav>
         </div>
       </section>
     </main>
