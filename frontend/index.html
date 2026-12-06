@@ -8,94 +8,140 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="brand">
-        <span class="brand-icon">🐾</span>
+  <div class="disposicion">
+    <aside class="barra-lateral">
+      <div class="marca">
+        <span class="marca-icono">🐾</span>
         <div>
           <strong>VetCare</strong>
           <small>Esquema <code>vetcare</code></small>
         </div>
       </div>
 
-      <nav class="nav">
-        <button class="nav-item active" data-view="diagnostico">🔌 Diagnóstico y Conexión</button>
-        <button class="nav-item" data-view="veterinarios">🩺 Veterinarios y Citas</button>
+      <nav class="navegacion">
+        <button class="elemento-navegacion activo" data-vista="diagnostico" type="button">🔌 Diagnóstico y Conexión</button>
+        <button class="elemento-navegacion" data-vista="veterinarios" type="button">🩺 Veterinarios y Citas</button>
       </nav>
 
-      <div class="api-box">
+      <div class="caja-de-la-api">
         <span>API conectada:</span>
-        <code id="api-url"></code>
+        <code id="url-de-la-api"></code>
       </div>
     </aside>
 
-    <main class="content">
+    <main class="contenido">
       <!-- ============ Vista 1: Diagnóstico y Conexión ============ -->
-      <section class="view" id="view-diagnostico">
-        <header class="view-header">
+      <section class="vista" id="vista-diagnostico">
+        <header class="encabezado-de-vista">
           <div>
             <h1>🔌 Diagnóstico y Conexión</h1>
-            <p class="muted">Verifica que el frontend, el backend y la base de datos estén comunicados.</p>
+            <p class="texto-tenue">Verifica que el frontend, el backend y la base de datos estén comunicados.</p>
           </div>
-          <button id="probar" class="btn">Probar todo</button>
+          <button id="boton-probar-todo" class="boton" type="button">Probar todo</button>
         </header>
-        <p class="muted small">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
+        <p class="texto-tenue texto-pequeno">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
 
-        <div class="card">
-          <h2>1. Backend <span class="badge" id="b-backend">—</span></h2>
-          <pre id="r-backend">Sin probar</pre>
+        <div class="tarjeta">
+          <h2>1. Backend <span class="insignia" id="insignia-backend">—</span></h2>
+          <pre id="resultado-backend">Sin probar</pre>
         </div>
-        <div class="card">
-          <h2>2. Base de datos <span class="badge" id="b-bd">—</span></h2>
-          <pre id="r-bd">Sin probar</pre>
+        <div class="tarjeta">
+          <h2>2. Base de datos <span class="insignia" id="insignia-base-de-datos">—</span></h2>
+          <pre id="resultado-base-de-datos">Sin probar</pre>
         </div>
-        <div class="card">
-          <h2>3. Tablas <span class="badge" id="b-tablas">—</span></h2>
-          <pre id="r-tablas">Sin probar</pre>
+        <div class="tarjeta">
+          <h2>3. Tablas <span class="insignia" id="insignia-tablas">—</span></h2>
+          <pre id="resultado-tablas">Sin probar</pre>
         </div>
-        <div class="card">
-          <h2>4. Mascotas (vetcare.pets) <span class="badge" id="b-mascotas">—</span></h2>
-          <pre id="r-mascotas">Sin probar</pre>
+        <div class="tarjeta">
+          <h2>4. Mascotas (vetcare.pets) <span class="insignia" id="insignia-mascotas">—</span></h2>
+          <pre id="resultado-mascotas">Sin probar</pre>
         </div>
       </section>
 
       <!-- ============ Vista 2: Veterinarios ============ -->
-      <section class="view" id="view-veterinarios" hidden>
-        <header class="view-header">
+      <section class="vista" id="vista-veterinarios" hidden>
+        <header class="encabezado-de-vista">
           <div>
             <h1>🩺 Veterinarios y Citas <code>veterinarians · appointments · pets · clients</code></h1>
-            <p class="muted small">Consume <code>GET /api/veterinarios</code> expuesto en tu backend.</p>
+            <p class="texto-tenue texto-pequeno">Consume <code>/api/veterinarios</code> expuesto en tu backend: listar, buscar, crear, editar, desactivar y activar.</p>
           </div>
-          <button id="btn-vets" class="btn">Actualizar veterinarios</button>
+          <div class="grupo-de-acciones">
+            <button id="boton-alternar-formulario-crear" class="boton boton-primario" type="button"
+                    aria-expanded="false" aria-controls="panel-formulario-crear">
+              <span class="boton-icono" aria-hidden="true">＋</span>
+              Nuevo veterinario
+              <span class="flecha-desplegable" aria-hidden="true"></span>
+            </button>
+            <button id="boton-actualizar-veterinarios" class="boton" type="button">Actualizar veterinarios</button>
+          </div>
         </header>
 
-        <div class="card toolbar">
-          <div class="field grow">
-            <label for="vets-buscar">Buscar</label>
-            <div class="search-row">
-              <select id="vets-campo" aria-label="Buscar por">
+        <!-- ---------- Panel desplegable: formulario para CREAR ---------- -->
+        <div class="panel-desplegable" id="panel-formulario-crear" inert>
+          <div class="panel-contenido">
+            <form id="formulario-crear" class="tarjeta formulario-veterinario" novalidate>
+              <div class="formulario-encabezado">
+                <h2>➕ Registrar nuevo veterinario</h2>
+                <p class="texto-tenue texto-pequeno">Todos los campos son obligatorios. Se enviarán con <code>POST /api/veterinarios</code>.</p>
+              </div>
+              <div class="formulario-cuadricula" id="campos-formulario-crear"></div>
+              <div class="formulario-acciones">
+                <button id="boton-cancelar-crear" class="boton boton-fantasma" type="button">Cancelar</button>
+                <button id="boton-enviar-crear" class="boton boton-primario" type="submit">Guardar veterinario</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ---------- Panel desplegable: formulario para EDITAR ---------- -->
+        <div class="panel-desplegable" id="panel-formulario-editar" inert>
+          <div class="panel-contenido">
+            <div class="tarjeta formulario-veterinario">
+
+              <form id="formulario-editar" novalidate>
+                <div class="formulario-encabezado">
+                  <h2>✏️ Editando a <span id="editar-nombre-del-veterinario"></span></h2>
+                  <p class="texto-tenue texto-pequeno">Se enviarán los cambios con <code>PUT /api/veterinarios/:id</code>.</p>
+                </div>
+                <div class="formulario-cuadricula" id="campos-formulario-editar"></div>
+                <div class="formulario-acciones">
+                  <button id="boton-cancelar-editar" class="boton boton-fantasma" type="button">Cancelar</button>
+                  <button id="boton-enviar-editar" class="boton boton-primario" type="submit">Guardar cambios</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- Búsqueda y filtros ---------- -->
+        <div class="tarjeta barra-de-herramientas">
+          <div class="campo-simple expandible">
+            <label for="veterinarios-buscar">Buscar</label>
+            <div class="fila-de-busqueda">
+              <select id="veterinarios-campo" aria-label="Buscar por">
                 <option value="veterinario">Por veterinario</option>
                 <option value="cliente">Por cliente</option>
               </select>
-              <input id="vets-buscar" type="search" placeholder="Escribe un nombre…" autocomplete="off" />
+              <input id="veterinarios-buscar" type="search" placeholder="Nombre del veterinario…" autocomplete="off" />
             </div>
           </div>
-          <div class="field">
-            <label for="vets-limite">Mostrar</label>
-            <select id="vets-limite">
-              <option value="5">5 filas</option>
-              <option value="10" selected>10 filas</option>
-              <option value="25">25 filas</option>
-              <option value="50">50 filas</option>
+          <div class="campo-simple">
+            <label for="veterinarios-filtro-estado">Estado</label>
+            <select id="veterinarios-filtro-estado">
+              <option value="">Todos</option>
+              <option value="activos">Activos</option>
+              <option value="inactivos">Inactivos</option>
             </select>
           </div>
-          <button id="vets-limpiar" class="btn btn-ghost" type="button">Limpiar</button>
+          <button id="veterinarios-limpiar" class="boton boton-fantasma" type="button">Limpiar</button>
         </div>
 
-        <div class="card table-card">
-          <p id="vets-estado" class="muted">Cargando…</p>
-          <div class="table-wrap">
-            <table id="vets-tabla" hidden>
+        <!-- ---------- Tabla ---------- -->
+        <div class="tarjeta tarjeta-de-tabla">
+          <p id="veterinarios-mensaje-de-estado" class="texto-tenue">Cargando…</p>
+          <div class="envoltorio-de-tabla">
+            <table id="veterinarios-tabla" hidden>
               <thead>
                 <tr>
                   <th>Veterinario</th>
@@ -105,23 +151,37 @@
                   <th>Cliente</th>
                   <th>Motivo</th>
                   <th>Estado cita</th>
+                  <th>Acciones</th>
                 </tr>
               </thead>
-              <tbody id="vets-body"></tbody>
+              <tbody id="veterinarios-cuerpo"></tbody>
             </table>
           </div>
-          <p id="vets-contador" class="muted small" hidden></p>
-          <nav id="vets-paginacion" class="paginacion" aria-label="Paginación" hidden>
-            <button id="vets-primera" class="btn btn-ghost" type="button" aria-label="Primera página">« Primera</button>
-            <button id="vets-anterior" class="btn btn-ghost" type="button">‹ Anterior</button>
-            <span id="vets-info" class="muted" aria-live="polite"></span>
-            <button id="vets-siguiente" class="btn btn-ghost" type="button">Siguiente ›</button>
-            <button id="vets-ultima" class="btn btn-ghost" type="button" aria-label="Última página">Última »</button>
+          <p id="veterinarios-contador" class="texto-tenue texto-pequeno" hidden></p>
+          <nav id="veterinarios-paginacion" class="paginacion" aria-label="Paginación" hidden>
+            <button id="veterinarios-primera-pagina" class="boton boton-fantasma" type="button" aria-label="Primera página">« Primera</button>
+            <button id="veterinarios-pagina-anterior" class="boton boton-fantasma" type="button">‹ Anterior</button>
+            <span id="veterinarios-informacion-de-pagina" class="texto-tenue" aria-live="polite"></span>
+            <button id="veterinarios-pagina-siguiente" class="boton boton-fantasma" type="button">Siguiente ›</button>
+            <button id="veterinarios-ultima-pagina" class="boton boton-fantasma" type="button" aria-label="Última página">Última »</button>
           </nav>
+        </div>
+        <!-- ---------- Control flotante: cantidad de filas por página ---------- -->
+        <div class="control-flotante-de-filas">
+          <label for="veterinarios-limite">Mostrar</label>
+          <select id="veterinarios-limite" aria-label="Filas por página">
+            <option value="5">5 filas</option>
+            <option value="10" selected>10 filas</option>
+            <option value="25">25 filas</option>
+            <option value="50">50 filas</option>
+          </select>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- Mensajes de éxito y error -->
+  <div id="contenedor-de-notificaciones" class="contenedor-de-notificaciones" aria-live="polite"></div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
