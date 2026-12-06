@@ -21,6 +21,7 @@
       <nav class="navegacion">
         <button class="elemento-navegacion activo" data-vista="diagnostico" type="button">🔌 Diagnóstico y Conexión</button>
         <button class="elemento-navegacion" data-vista="veterinarios" type="button">🩺 Veterinarios y Citas</button>
+        <button class="elemento-navegacion" data-vista="reportes" type="button">📊 Reportes</button>
       </nav>
 
       <div class="caja-de-la-api">
@@ -177,8 +178,62 @@
           </select>
         </div>
       </section>
+
+      <!-- ============ Vista 3: Reportes ============ -->
+      <section class="vista" id="vista-reportes" hidden>
+        <header class="encabezado-de-vista">
+          <div>
+            <h1>📊 Reportes</h1>
+            <p class="texto-tenue texto-pequeno">Ocho preguntas del negocio respondidas con SQL. Elige una tarjeta para ver su resultado.</p>
+          </div>
+        </header>
+        <h2 class="titulo-de-grupo">🐶 Mascotas</h2>
+        <div class="rejilla-de-reportes" id="reportes-mascotas"></div>
+        <h2 class="titulo-de-grupo">🩺 Veterinarios</h2>
+        <div class="rejilla-de-reportes veterinarios" id="reportes-veterinarios"></div>
+
+        <div class="tarjeta" id="reporte-resultado" hidden>
+          <h2 id="reporte-titulo"></h2>
+          <p class="texto-tenue" id="reporte-pregunta"></p>
+          <p id="reporte-estado" class="texto-tenue"></p>
+          <div class="envoltorio-de-tabla">
+            <table id="reporte-tabla" hidden><thead id="reporte-encabezado"></thead><tbody id="reporte-cuerpo"></tbody></table>
+          </div>
+          <p id="reporte-contador" class="texto-tenue texto-pequeno" hidden></p>
+          <nav id="reporte-paginacion" class="paginacion" aria-label="Paginación del reporte" hidden>
+            <button id="reporte-primera-pagina" class="boton boton-fantasma" type="button" aria-label="Primera página">« Primera</button>
+            <button id="reporte-pagina-anterior" class="boton boton-fantasma" type="button">‹ Anterior</button>
+            <span id="reporte-informacion-de-pagina" class="texto-tenue" aria-live="polite"></span>
+            <button id="reporte-pagina-siguiente" class="boton boton-fantasma" type="button">Siguiente ›</button>
+            <button id="reporte-ultima-pagina" class="boton boton-fantasma" type="button" aria-label="Última página">Última »</button>
+          </nav>
+        </div>
+        <!-- Control flotante: cantidad de filas por página del reporte -->
+        <div class="control-flotante-de-filas" id="reporte-control-de-filas" hidden>
+          <label for="reporte-limite">Mostrar</label>
+          <select id="reporte-limite" aria-label="Filas por página del reporte">
+            <option value="5">5 filas</option>
+            <option value="10" selected>10 filas</option>
+            <option value="25">25 filas</option>
+            <option value="50">50 filas</option>
+          </select>
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- Confirmación para activar o desactivar un veterinario -->
+  <dialog id="dialogo-confirmacion" class="dialogo-confirmacion">
+    <form method="dialog">
+      <div class="dialogo-icono" id="dialogo-icono" aria-hidden="true"></div>
+      <h2 id="dialogo-titulo"></h2>
+      <p class="texto-tenue" id="dialogo-texto"></p>
+      <div class="dialogo-acciones">
+        <button class="boton boton-fantasma" value="cancelar">Cancelar</button>
+        <button class="boton" id="dialogo-confirmar" value="confirmar" autofocus></button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Mensajes de éxito y error -->
   <div id="contenedor-de-notificaciones" class="contenedor-de-notificaciones" aria-live="polite"></div>

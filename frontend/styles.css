@@ -170,3 +170,28 @@ tbody tr:hover { background: #f8fafc; }
   .panel-desplegable, .desplegable-lista-envoltorio, .flecha-desplegable, .interruptor-pista, .interruptor-pista::after { transition: none; }
   .notificacion { animation: none; }
 }
+
+/* ---------- Diálogo de confirmación (activar / desactivar) ---------- */
+.dialogo-confirmacion { border: 0; border-radius: 18px; padding: 28px 26px 22px; width: min(420px, calc(100% - 32px)); text-align: center; box-shadow: 0 24px 60px rgba(15, 23, 42, .35); }
+.dialogo-confirmacion::backdrop { background: rgba(15, 23, 42, .55); backdrop-filter: blur(2px); }
+.dialogo-confirmacion[open] { animation: entrada-de-dialogo .22s ease; }
+.dialogo-confirmacion h2 { margin: 12px 0 6px; font-size: 1.2rem; }
+.dialogo-confirmacion p { margin: 0 0 20px; line-height: 1.5; }
+.dialogo-icono { width: 64px; height: 64px; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; font-size: 1.9rem; }
+.dialogo-confirmacion.peligro .dialogo-icono { background: #fde8e8; }
+.dialogo-confirmacion.exito .dialogo-icono { background: #d9f7e1; }
+.dialogo-acciones { display: flex; justify-content: center; gap: 10px; }
+@keyframes entrada-de-dialogo { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+
+/* ---------- Reportes ---------- */
+.titulo-de-grupo { margin: 26px 0 0; font-size: 1.1rem; }
+.rejilla-de-reportes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+.tarjeta-de-reporte { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; font: inherit; background: #fff; border: 0; border-top: 4px solid #2563eb; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+.rejilla-de-reportes.veterinarios .tarjeta-de-reporte { border-top-color: #16a34a; }
+.tarjeta-de-reporte:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(15, 23, 42, .12); }
+.tarjeta-de-reporte.activa { background: #eaf1ff; box-shadow: inset 0 0 0 2px #2563eb; }
+.rejilla-de-reportes.veterinarios .tarjeta-de-reporte.activa { background: #ecfdf3; box-shadow: inset 0 0 0 2px #16a34a; }
+.tarjeta-de-reporte:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.reporte-icono { font-size: 1.6rem; line-height: 1; }
+.etiqueta-sql { font-size: .72rem; padding: 2px 9px; border-radius: 999px; background: #e4e7eb; color: #3e4c59; }
+@media (prefers-reduced-motion: reduce) { .tarjeta-de-reporte, .dialogo-confirmacion[open] { transition: none; animation: none; } }
