@@ -1,30 +1,27 @@
-// =====================================================================
-//  VetCare - API mínima para probar la conexión front -> back -> BD
-//  Local:  npm start  ->  http://localhost:3000
-// =====================================================================
-import dotenv from 'dotenv';
-dotenv.config({ path: ['.env.local', '.env'] }); // en Render se usan las variables del panel
+/**
+ * VetCare - API REST (Express + PostgreSQL).
+ * Local: npm start -> http://localhost:3000
+ */
 import express from 'express';
 import cors from 'cors';
+import config from './config.js';
 import { query } from './db.js';
 import veterinariansRoutes from './routes/veterinarians.routes.js';
 import apiRoutes from './routes/index.js';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 // CORS: permite que el front (Vercel) llame a esta API
-const origenes = (process.env.CORS_ORIGIN || '*').split(',').map((s) => s.trim());
-app.use(cors({ origin: origenes.includes('*') ? '*' : origenes }));
-app.use(express.json({ strict: false }));
+app.use(cors({ origin: config.corsOrigins.includes('*') ? '*' : config.corsOrigins }));
+app.use(express.json());
 
 // Rutas del módulo de veterinarios
 app.use('/api/veterinarios', veterinariansRoutes);
 
-// Raíz: confirma que el servidor está vivo (no toca la BD)
+// Confirma que el servidor está vivo (no toca la BD)
 app.get('/', (_req, res) => res.json({ ok: true, servicio: 'VetCare API' }));
 
-// 1) Prueba de conexión a la base de datos
+/** GET /api/health - Prueba la conexión a la base de datos. */
 app.get('/api/health', async (_req, res) => {
   try {
     const [info] = await query(
@@ -34,12 +31,12 @@ app.get('/api/health', async (_req, res) => {
     );
     res.json({ ok: true, ...info });
   } catch (err) {
-    console.error('❌ /api/health:', err.message);
+    console.error(' /api/health:', err.message);
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-// 2) Lista las tablas existentes (no depende de ningún esquema concreto)
+/** GET /api/tablas - Lista las tablas existentes (no depende de ningún esquema concreto). */
 app.get('/api/tablas', async (_req, res) => {
   try {
     const data = await query(
@@ -50,25 +47,23 @@ app.get('/api/tablas', async (_req, res) => {
     );
     res.json({ ok: true, total: data.length, data });
   } catch (err) {
-    console.error('❌ /api/tablas:', err.message);
+    console.error(' /api/tablas:', err.message);
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-// 3) Consulta simple de datos reales: 10 mascotas
-app.get('/api/mascotas', async (_req, res) => {
-  try {
-    const data = await query('SELECT id, name FROM vetcare.pets ORDER BY id LIMIT 10');
-    res.json({ ok: true, total: data.length, data });
-  } catch (err) {
-    console.error('❌ /api/mascotas:', err.message);
-    res.status(500).json({ ok: false, error: err.message });
-  }
-});
-
-// Rutas modulares (reportes, etc.)
+// Mascotas (CRUD y reportes) y demás módulos agrupados en routes/index.js
 app.use('/api', apiRoutes);
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Endpoint no encontrado' }));
 
-app.listen(PORT, () => console.log(`✅ API VetCare escuchando en el puerto ${PORT}`));
+// Manejo de errores: un JSON mal formado en el cuerpo responde 400 en vez de la página HTML por defecto
+app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ ok: false, error: 'El cuerpo de la petición no es un JSON válido' });
+  }
+  console.error(' Error no controlado:', err.message);
+  res.status(500).json({ ok: false, error: 'Error interno del servidor' });
+});
+
+app.listen(config.port, () => console.log(` API VetCare escuchando en el puerto ${config.port}`));
