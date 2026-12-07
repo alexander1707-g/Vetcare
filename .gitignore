@@ -168,3 +168,6 @@ neon.json
 /package.json
 /package-lock.json
 /node_modules/
+
+# Generado en el build del frontend (contiene API_URL)
+frontend/js/env.js
