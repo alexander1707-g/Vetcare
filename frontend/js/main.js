@@ -3,8 +3,6 @@
    Se carga al final: todo lo demás ya está definido.
    ===================================================================== */
 
-obtenerElementoPorId('url-de-la-api').textContent = URL_BASE_DE_LA_API;
-
 function mostrarVista(nombreDeLaVista) {
   document.querySelectorAll('.vista').forEach((vista) => {
     vista.hidden = vista.id !== 'vista-' + nombreDeLaVista;

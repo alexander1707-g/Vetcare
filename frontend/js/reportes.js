@@ -63,10 +63,17 @@ function dibujarPaginaDelReporte() {
   obtenerElementoPorId('reporte-control-de-filas').hidden = false;
 }
 
+// En pantallas anchas el panel ya está al lado; en celular está debajo de la lista y hay que subirlo a la vista.
+function llevarElPanelALaVista() {
+  const panel = obtenerElementoPorId('reporte-resultado');
+  panel.scrollTop = 0;
+  if (window.matchMedia('(max-width: 900px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function irAPaginaDelReporte(pagina) {
   paginaDelReporte = pagina;
   dibujarPaginaDelReporte();
-  obtenerElementoPorId('reporte-resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  llevarElPanelALaVista();
 }
 
 async function cargarReporte(indice) {
@@ -77,6 +84,7 @@ async function cargarReporte(indice) {
 
   document.querySelectorAll('.tarjeta-de-reporte').forEach((tarjeta) =>
     tarjeta.classList.toggle('activa', Number(tarjeta.dataset.indice) === indice));
+  obtenerElementoPorId('reporte-vacio').hidden = true;
   obtenerElementoPorId('reporte-resultado').hidden = false;
   obtenerElementoPorId('reporte-titulo').textContent = `${reporte.icono} ${reporte.titulo}`;
   obtenerElementoPorId('reporte-pregunta').textContent = reporte.pregunta;
@@ -87,7 +95,7 @@ async function cargarReporte(indice) {
   estado.hidden = false;
   estado.className = 'texto-tenue';
   estado.textContent = 'Consultando… (si el backend estaba dormido puede tardar ~50 s)';
-  obtenerElementoPorId('reporte-resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  llevarElPanelALaVista();
 
   try {
     const contenidoJson = exigirRespuestaCorrecta(await pedirALaApi(reporte.ruta));

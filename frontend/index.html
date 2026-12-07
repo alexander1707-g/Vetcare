@@ -24,10 +24,6 @@
         <button class="elemento-navegacion" data-vista="reportes" type="button">📊 Reportes</button>
       </nav>
 
-      <div class="caja-de-la-api">
-        <span>API conectada:</span>
-        <code id="url-de-la-api"></code>
-      </div>
     </aside>
 
     <main class="contenido">
@@ -309,14 +305,25 @@
         <header class="encabezado-de-vista">
           <div>
             <h1>📊 Reportes</h1>
-            <p class="texto-tenue texto-pequeno">Ocho preguntas del negocio respondidas con SQL. Elige una tarjeta para ver su resultado.</p>
+            <p class="texto-tenue texto-pequeno">Ocho preguntas del negocio respondidas con SQL. Elige un reporte y su resultado aparece al lado.</p>
           </div>
         </header>
-        <h2 class="titulo-de-grupo">🐶 Mascotas</h2>
-        <div class="rejilla-de-reportes" id="reportes-mascotas"></div>
-        <h2 class="titulo-de-grupo">🩺 Veterinarios</h2>
-        <div class="rejilla-de-reportes veterinarios" id="reportes-veterinarios"></div>
+        <div class="reportes-disposicion">
+        <!-- Izquierda: lista de reportes -->
+        <div class="reportes-lista">
+          <h2 class="titulo-de-grupo">🐶 Mascotas</h2>
+          <div class="rejilla-de-reportes" id="reportes-mascotas"></div>
+          <h2 class="titulo-de-grupo">🩺 Veterinarios</h2>
+          <div class="rejilla-de-reportes veterinarios" id="reportes-veterinarios"></div>
+        </div>
 
+        <!-- Derecha: el resultado aparece aquí, sin bajar la página -->
+        <div class="reportes-panel">
+        <div class="tarjeta reporte-vacio" id="reporte-vacio">
+          <span aria-hidden="true">👈</span>
+          <strong>Elige un reporte</strong>
+          <span class="texto-tenue texto-pequeno">Su resultado aparecerá aquí.</span>
+        </div>
         <div class="tarjeta" id="reporte-resultado" hidden>
           <h2 id="reporte-titulo"></h2>
           <p class="texto-tenue" id="reporte-pregunta"></p>
@@ -332,6 +339,8 @@
             <button id="reporte-pagina-siguiente" class="boton boton-fantasma" type="button">Siguiente ›</button>
             <button id="reporte-ultima-pagina" class="boton boton-fantasma" type="button" aria-label="Última página">Última »</button>
           </nav>
+        </div>
+        </div>
         </div>
         <!-- Control flotante: cantidad de filas por página del reporte -->
         <div class="control-flotante-de-filas" id="reporte-control-de-filas" hidden>
