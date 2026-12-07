@@ -12,6 +12,9 @@ function mostrarVista(nombreDeLaVista) {
   document.querySelectorAll('.elemento-navegacion').forEach((boton) => {
     boton.classList.toggle('activo', boton.dataset.vista === nombreDeLaVista);
   });
+  if (nombreDeLaVista === 'mascotas') {
+    cargarMascotas();
+  }
   if (nombreDeLaVista === 'veterinarios' && !vistaDeVeterinariosYaCargada) {
     cargarVeterinarios();
   }
@@ -22,3 +25,4 @@ document.querySelectorAll('.elemento-navegacion').forEach((boton) =>
 );
 
 precargarEspecialidades();
+cargarMascotas(); // la vista de mascotas es la pantalla inicial

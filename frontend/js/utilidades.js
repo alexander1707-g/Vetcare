@@ -15,6 +15,15 @@ const escaparHtml = (texto) =>
     "'": '&#39;',
   }[caracter]));
 
+// Fecha de hoy como AAAA-MM-DD (para validar que una fecha no sea futura).
+function obtenerFechaActualComoTexto() {
+  const fecha = new Date();
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
 const formatearFechaDeLaCita = (fecha) =>
   fecha ? new Date(fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 

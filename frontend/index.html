@@ -19,7 +19,7 @@
       </div>
 
       <nav class="navegacion">
-        <button class="elemento-navegacion activo" data-vista="diagnostico" type="button">🔌 Diagnóstico y Conexión</button>
+        <button class="elemento-navegacion activo" data-vista="mascotas" type="button">🐶 Mascotas</button>
         <button class="elemento-navegacion" data-vista="veterinarios" type="button">🩺 Veterinarios y Citas</button>
         <button class="elemento-navegacion" data-vista="reportes" type="button">📊 Reportes</button>
       </nav>
@@ -31,32 +31,157 @@
     </aside>
 
     <main class="contenido">
-      <!-- ============ Vista 1: Diagnóstico y Conexión ============ -->
-      <section class="vista" id="vista-diagnostico">
+      <!-- ============ Vista 1: Mascotas (CRUD) ============ -->
+      <section class="vista" id="vista-mascotas">
         <header class="encabezado-de-vista">
           <div>
-            <h1>🔌 Diagnóstico y Conexión</h1>
-            <p class="texto-tenue">Verifica que el frontend, el backend y la base de datos estén comunicados.</p>
+            <h1>🐶 Mascotas <code>pets</code></h1>
+            <p class="texto-tenue texto-pequeno">Consume <code>/api/mascotas</code> expuesto en tu backend: listar, crear, editar y eliminar.</p>
           </div>
-          <button id="boton-probar-todo" class="boton" type="button">Probar todo</button>
+          <div class="grupo-de-acciones">
+            <button id="boton-nueva-mascota" class="boton boton-primario" type="button"
+                    aria-expanded="false" aria-controls="panel-formulario-mascota">
+              <span class="boton-icono" aria-hidden="true">＋</span>
+              Nueva mascota
+              <span class="flecha-desplegable" aria-hidden="true"></span>
+            </button>
+            <button id="boton-actualizar-mascotas" class="boton" type="button">Actualizar mascotas</button>
+          </div>
         </header>
-        <p class="texto-tenue texto-pequeno">Si el backend está en el plan gratuito de Render, la primera petición puede tardar ~50 s en despertar.</p>
 
-        <div class="tarjeta">
-          <h2>1. Backend <span class="insignia" id="insignia-backend">—</span></h2>
-          <pre id="resultado-backend">Sin probar</pre>
+        <!-- ---------- Panel desplegable: formulario para CREAR y EDITAR ---------- -->
+        <div class="panel-desplegable" id="panel-formulario-mascota" inert>
+          <div class="panel-contenido">
+            <form id="formulario-mascota" class="tarjeta formulario-mascota" novalidate>
+              <div class="formulario-encabezado">
+                <h2 id="mascota-formulario-titulo">➕ Registrar nueva mascota</h2>
+                <p class="texto-tenue texto-pequeno" id="mascota-formulario-ayuda">Los campos con * son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.</p>
+              </div>
+
+              <div class="formulario-cuadricula">
+                <div class="campo-formulario" id="mascota-name-contenedor">
+                  <label for="mascota-name">Nombre *</label>
+                  <input id="mascota-name" name="name" type="text" maxlength="60" placeholder="Ej. Firulais" autocomplete="off">
+                  <p class="campo-error" id="mascota-name-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-sex-contenedor">
+                  <label for="mascota-sex">Sexo *</label>
+                  <select id="mascota-sex" name="sex">
+                    <option value="">Selecciona…</option>
+                    <option value="Macho">Macho</option>
+                    <option value="Hembra">Hembra</option>
+                  </select>
+                  <p class="campo-error" id="mascota-sex-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-client_id-contenedor">
+                  <label for="mascota-client_id">ID del cliente (dueño) *</label>
+                  <input id="mascota-client_id" name="client_id" type="number" min="1" step="1" placeholder="Ej. 1">
+                  <p class="campo-error" id="mascota-client_id-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-breed_id-contenedor">
+                  <label for="mascota-breed_id">ID de la raza *</label>
+                  <input id="mascota-breed_id" name="breed_id" type="number" min="1" step="1" placeholder="Ej. 1">
+                  <p class="campo-error" id="mascota-breed_id-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-birth_date-contenedor">
+                  <label for="mascota-birth_date">Fecha de nacimiento</label>
+                  <input id="mascota-birth_date" name="birth_date" type="date">
+                  <p class="campo-error" id="mascota-birth_date-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-weight_kg-contenedor">
+                  <label for="mascota-weight_kg">Peso (kg)</label>
+                  <input id="mascota-weight_kg" name="weight_kg" type="number" min="0.01" max="999.99" step="0.01" placeholder="Ej. 12.5">
+                  <p class="campo-error" id="mascota-weight_kg-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-color-contenedor">
+                  <label for="mascota-color">Color</label>
+                  <input id="mascota-color" name="color" type="text" maxlength="40" placeholder="Ej. Café con blanco" autocomplete="off">
+                  <p class="campo-error" id="mascota-color-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-is_active-contenedor">
+                  <span class="etiqueta-del-campo">Estado</span>
+                  <label class="interruptor">
+                    <input type="checkbox" id="mascota-is_active" name="is_active" checked>
+                    <span class="interruptor-pista" aria-hidden="true"></span>
+                    <span class="interruptor-texto" id="mascota-is_active-texto">Mascota activa</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Errores que devuelve el backend (por ejemplo "El cliente con id 99 no existe") -->
+              <p class="campo-error" id="mascota-errores-del-servidor" role="alert"></p>
+
+              <div class="formulario-acciones">
+                <button id="boton-cancelar-mascota" class="boton boton-fantasma" type="button">Cancelar</button>
+                <button id="boton-guardar-mascota" class="boton boton-primario" type="submit">Guardar mascota</button>
+              </div>
+            </form>
+          </div>
         </div>
-        <div class="tarjeta">
-          <h2>2. Base de datos <span class="insignia" id="insignia-base-de-datos">—</span></h2>
-          <pre id="resultado-base-de-datos">Sin probar</pre>
+
+        <!-- ---------- Búsqueda y filtros ---------- -->
+        <div class="tarjeta barra-de-herramientas">
+          <div class="campo-simple expandible">
+            <label for="mascotas-buscar">Buscar</label>
+            <input id="mascotas-buscar" type="search" placeholder="Nombre de la mascota o del dueño…" autocomplete="off" />
+          </div>
+          <div class="campo-simple">
+            <label for="mascotas-filtro-estado">Estado</label>
+            <select id="mascotas-filtro-estado">
+              <option value="">Todas</option>
+              <option value="activas">Activas</option>
+              <option value="inactivas">Inactivas</option>
+            </select>
+          </div>
+          <button id="mascotas-limpiar" class="boton boton-fantasma" type="button">Limpiar</button>
         </div>
-        <div class="tarjeta">
-          <h2>3. Tablas <span class="insignia" id="insignia-tablas">—</span></h2>
-          <pre id="resultado-tablas">Sin probar</pre>
+
+        <!-- ---------- Tabla ---------- -->
+        <div class="tarjeta tarjeta-de-tabla">
+          <p id="mascotas-mensaje-de-estado" class="texto-tenue">Cargando…</p>
+          <div class="envoltorio-de-tabla">
+            <table id="mascotas-tabla" hidden>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Mascota</th>
+                  <th>Especie / Raza</th>
+                  <th>Sexo</th>
+                  <th>Nacimiento</th>
+                  <th>Peso</th>
+                  <th>Dueño</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="mascotas-cuerpo"></tbody>
+            </table>
+          </div>
+          <p id="mascotas-contador" class="texto-tenue texto-pequeno" hidden></p>
+          <nav id="mascotas-paginacion" class="paginacion" aria-label="Paginación de mascotas" hidden>
+            <button id="mascotas-primera-pagina" class="boton boton-fantasma" type="button" aria-label="Primera página">« Primera</button>
+            <button id="mascotas-pagina-anterior" class="boton boton-fantasma" type="button">‹ Anterior</button>
+            <span id="mascotas-informacion-de-pagina" class="texto-tenue" aria-live="polite"></span>
+            <button id="mascotas-pagina-siguiente" class="boton boton-fantasma" type="button">Siguiente ›</button>
+            <button id="mascotas-ultima-pagina" class="boton boton-fantasma" type="button" aria-label="Última página">Última »</button>
+          </nav>
         </div>
-        <div class="tarjeta">
-          <h2>4. Mascotas (vetcare.pets) <span class="insignia" id="insignia-mascotas">—</span></h2>
-          <pre id="resultado-mascotas">Sin probar</pre>
+        <!-- ---------- Control flotante: cantidad de filas por página ---------- -->
+        <div class="control-flotante-de-filas">
+          <label for="mascotas-limite">Mostrar</label>
+          <select id="mascotas-limite" aria-label="Filas por página">
+            <option value="5">5 filas</option>
+            <option value="10" selected>10 filas</option>
+            <option value="25">25 filas</option>
+            <option value="50">50 filas</option>
+          </select>
         </div>
       </section>
 
@@ -222,7 +347,7 @@
     </main>
   </div>
 
-  <!-- Confirmación para activar o desactivar un veterinario -->
+  <!-- Confirmación para eliminar una mascota o activar/desactivar un veterinario -->
   <dialog id="dialogo-confirmacion" class="dialogo-confirmacion">
     <form method="dialog">
       <div class="dialogo-icono" id="dialogo-icono" aria-hidden="true"></div>
@@ -242,7 +367,7 @@
   <script src="js/config.js"></script>
   <script src="js/utilidades.js"></script>
   <script src="js/api.js"></script>
-  <script src="js/diagnostico.js"></script>
+  <script src="js/mascotas.js"></script>
   <script src="js/especialidades.js"></script>
   <script src="js/formulario-veterinarios.js"></script>
   <script src="js/veterinarios.js"></script>

@@ -51,19 +51,15 @@ code { background: #e4e7eb; padding: 2px 6px; border-radius: 4px; font-size: .85
 [aria-expanded="true"] > .flecha-desplegable { transform: rotate(-135deg); margin: 4px 2px 0 2px; }
 .boton[aria-expanded="true"].boton-secundario { background: #2563eb; color: #fff; }
 
-/* ---------- Tarjetas y diagnóstico ---------- */
+/* ---------- Tarjetas ---------- */
 .tarjeta { background: #fff; border-radius: 12px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #f4f6f8; padding: 10px; border-radius: 6px; font-size: .85rem; max-height: 260px; overflow: auto; }
-.insignia { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #e4e7eb; color: #3e4c59; }
-.insignia.ok { background: #c6f7d0; color: #05603a; }
-.insignia.error { background: #ffd6d6; color: #8a1c1c; }
 
 /* ---------- Paneles desplegables (animación de altura sin conocer la altura) ---------- */
 .panel-desplegable { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s ease, opacity .3s ease; }
 .panel-desplegable.abierto { grid-template-rows: 1fr; opacity: 1; }
 .panel-contenido { overflow: hidden; min-height: 0; }
-.formulario-veterinario { border: 1px solid #dbe5f5; border-top: 4px solid #2563eb; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 60%); }
-#panel-formulario-editar .formulario-veterinario { border-top-color: #f59e0b; background: linear-gradient(180deg, #fffaf0 0%, #ffffff 60%); }
+.formulario-veterinario, .formulario-mascota { border: 1px solid #dbe5f5; border-top: 4px solid #2563eb; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 60%); }
+#panel-formulario-editar .formulario-veterinario, #panel-formulario-mascota.editando .formulario-mascota { border-top-color: #f59e0b; background: linear-gradient(180deg, #fffaf0 0%, #ffffff 60%); }
 .formulario-encabezado { margin-bottom: 14px; }
 .formulario-encabezado h2 { font-size: 1.15rem; margin-bottom: 4px; }
 .formulario-encabezado p { margin: 0; }
@@ -77,11 +73,14 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #f4f
 .campo-formulario input[type="text"],
 .campo-formulario input[type="tel"],
 .campo-formulario input[type="email"],
+.campo-formulario input[type="number"],
+.campo-formulario select,
 .campo-formulario input[type="date"] { font: inherit; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; width: 100%; transition: border-color .2s, box-shadow .2s; }
-.campo-formulario input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+.campo-formulario input:focus, .campo-formulario select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
 .campo-error { margin: 0; min-height: 0; font-size: .78rem; color: #b42318; }
 .campo-error:empty { display: none; }
 .campo-formulario.con-error input,
+.campo-formulario.con-error select,
 .campo-formulario.con-error .desplegable-boton { border-color: #d92d20; background: #fffafa; }
 
 /* Interruptor de estado activo */
@@ -132,7 +131,7 @@ tbody tr:hover { background: #f8fafc; }
 .barra-de-herramientas input, .barra-de-herramientas select { font: inherit; padding: 9px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; }
 .barra-de-herramientas input { flex: 1; min-width: 0; }
 .barra-de-herramientas input:focus, .barra-de-herramientas select:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
-#veterinarios-contador { margin: 12px 0 0; }
+#veterinarios-contador, #mascotas-contador { margin: 12px 0 0; }
 
 /* ---------- Paginación ---------- */
 .paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
