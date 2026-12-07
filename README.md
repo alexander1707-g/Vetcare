@@ -228,7 +228,7 @@ Abrir en el navegador:
 http://127.0.0.1:5500
 ```
 
-El archivo `frontend/config.js` permite seleccionar la API local o la dirección del backend desplegado.
+El archivo `frontend/js/config.js` permite seleccionar la API local o la dirección del backend desplegado.
 
 ---
 
@@ -269,9 +269,17 @@ Vetcare-main/
 │   └── 03_permissions.sql
 ├── frontend/
 │   ├── index.html
-│   ├── app.js
-│   ├── config.js
-│   └── styles.css
+│   ├── styles.css
+│   └── js/
+│       ├── config.js                  # URL base de la API (local / Render)
+│       ├── utilidades.js              # DOM, texto seguro, notificaciones, paneles
+│       ├── api.js                     # Peticiones fetch reutilizables
+│       ├── diagnostico.js             # Vista Diagnóstico y Conexión
+│       ├── especialidades.js          # Desplegable de especialidades
+│       ├── formulario-veterinarios.js # Formularios crear y editar
+│       ├── veterinarios.js            # Listado, búsqueda, paginación y estado
+│       ├── reportes.js                # Vista de reportes
+│       └── main.js                    # Navegación e inicialización
 ├── sql/
 │   ├── crud.sql
 │   └── reportes.sql
@@ -457,7 +465,7 @@ Actualmente, para el módulo de veterinarios, la interfaz permite consultar info
 | Formularios del CRUD de veterinarios | No incluidos actualmente |
 | Páginas de reportes de veterinarios | No incluidas actualmente |
 
-La URL del backend se configura mediante `frontend/config.js`, que permite utilizar la dirección local durante el desarrollo y la dirección de Render en producción.
+La URL del backend se configura mediante `frontend/js/config.js`, que permite utilizar la dirección local durante el desarrollo y la dirección de Render en producción.
 
 ---
 
@@ -508,7 +516,7 @@ Los cambios realizados en el código local deben publicarse en el repositorio y 
 | `Missing script: "dev"` | El comando se ejecutó fuera de `backend`. Entrar primero en esa carpeta. |
 | Falta la variable `DATABASE_URL` | Revisar que exista `backend/.env.local` y que contenga la variable correctamente configurada. |
 | Error de conexión con PostgreSQL | Verificar el host, la contraseña, la base de datos y el usuario de conexión. |
-| El frontend no carga datos | Comprobar que el backend esté activo y que `frontend/config.js` tenga la URL correcta. |
+| El frontend no carga datos | Comprobar que el backend esté activo y que `frontend/js/config.js` tenga la URL correcta. |
 | Error de CORS | Configurar `CORS_ORIGIN` con el origen exacto del frontend. |
 | La primera petición a Render tarda | El servicio gratuito puede entrar en reposo. Esperar a que termine el arranque. |
 | Una ruta funciona localmente, pero devuelve 404 en Render | Comprobar que los últimos cambios se hayan enviado al repositorio y que Render haya completado el despliegue. |
