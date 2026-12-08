@@ -22,5 +22,7 @@ document.querySelectorAll('.elemento-navegacion').forEach((boton) =>
   boton.addEventListener('click', () => mostrarVista(boton.dataset.vista))
 );
 
+obtenerElementoPorId('boton-cerrar-sesion').addEventListener('click', cerrarSesion);
+
 precargarEspecialidades();
 cargarMascotas(); // la vista de mascotas es la pantalla inicial
