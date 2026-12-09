@@ -172,7 +172,7 @@ function iniciarCreacionDeMascota() {
 
   obtenerElementoPorId('panel-formulario-mascota').classList.remove('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = '➕ Registrar nueva mascota';
-  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = 'Los campos con * son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.';
+  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = 'Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.';
   obtenerElementoPorId('boton-guardar-mascota').textContent = 'Guardar mascota';
   abrirFormularioDeMascota();
 }

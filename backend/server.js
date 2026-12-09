@@ -8,6 +8,10 @@ import config from './config.js';
 import { query } from './db.js';
 import veterinariansRoutes from './routes/veterinarians.routes.js';
 import apiRoutes from './routes/index.js';
+import authRoutes from './routes/auth.routes.js';
+import { autenticarToken } from './middleware/auth.middleware.js';
+import { autorizarRol } from './middleware/roles.middleware.js';
+import { crearAdministradorSiNoExiste } from './models/auth.model.js';
 
 const app = express();
 
@@ -15,8 +19,8 @@ const app = express();
 app.use(cors({ origin: config.corsOrigins.includes('*') ? '*' : config.corsOrigins }));
 app.use(express.json());
 
-// Rutas del módulo de veterinarios
-app.use('/api/veterinarios', veterinariansRoutes);
+// Login público. El resto de la API queda protegido.
+app.use('/api/auth', authRoutes);
 
 // Confirma que el servidor está vivo (no toca la BD)
 app.get('/', (_req, res) => res.json({ ok: true, servicio: 'VetCare API' }));
@@ -36,8 +40,12 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
+// Toda la información y operación del sistema requiere un JWT válido.
+app.use('/api/veterinarios', autenticarToken, autorizarRol('admin'), veterinariansRoutes);
+app.use('/api', autenticarToken);
+
 /** GET /api/tablas - Lista las tablas existentes (no depende de ningún esquema concreto). */
-app.get('/api/tablas', async (_req, res) => {
+app.get('/api/tablas', autorizarRol('admin'), async (_req, res) => {
   try {
     const data = await query(
       `SELECT table_schema AS esquema, table_name AS tabla
@@ -52,8 +60,7 @@ app.get('/api/tablas', async (_req, res) => {
   }
 });
 
-// Mascotas (CRUD y reportes) y demás módulos agrupados en routes/index.js
-app.use('/api', apiRoutes);
+app.use('/api', autorizarRol('admin'), apiRoutes);
 
 app.use((_req, res) => res.status(404).json({ ok: false, error: 'Endpoint no encontrado' }));
 
@@ -66,4 +73,30 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ ok: false, error: 'Error interno del servidor' });
 });
 
-app.listen(config.port, () => console.log(` API VetCare escuchando en el puerto ${config.port}`));
+if (!config.auth.jwtSecret) {
+  console.warn('⚠️ Falta JWT_SECRET; el login permanecerá deshabilitado.');
+} else if (config.auth.jwtSecret.length < 32) {
+  console.warn('⚠️ JWT_SECRET debe tener al menos 32 caracteres.');
+}
+if (!config.auth.adminEmail || !config.auth.adminPassword) {
+  console.warn('⚠️ Faltan ADMIN_EMAIL o ADMIN_PASSWORD; no se sincronizará una cuenta administradora.');
+} else if (config.auth.adminPassword.length < 12) {
+  console.warn('⚠️ ADMIN_PASSWORD debe tener al menos 12 caracteres.');
+}
+
+if (
+  config.auth.adminEmail &&
+  config.auth.adminPassword &&
+  config.auth.adminPassword.length >= 12
+) {
+  crearAdministradorSiNoExiste({
+    email: config.auth.adminEmail,
+    password: config.auth.adminPassword,
+  }).catch((error) => {
+    console.error('Error al crear el administrador inicial:', error);
+  });
+}
+
+app.listen(config.port, () => {
+  console.log(`API VetCare escuchando en el puerto ${config.port}`);
+});

@@ -39,6 +39,14 @@ GRANT SELECT, INSERT, UPDATE, DELETE
     ON ALL TABLES IN SCHEMA vetcare
     TO vetcare_app;
 
+-- La app puede gestionar datos de cuentas, pero no cambiar los roles.
+REVOKE UPDATE ON TABLE vetcare.users FROM vetcare_app;
+GRANT UPDATE (email, name, password_hash, is_active, email_verified,
+              email_verification_token_hash, email_verification_expires_at,
+              token_version, updated_at)
+    ON TABLE vetcare.users TO vetcare_app;
+REVOKE TRUNCATE ON ALL TABLES IN SCHEMA vetcare FROM vetcare_app;
+
 -- Secuencias de las columnas id (identity): permiso de lectura y uso
 GRANT USAGE, SELECT
     ON ALL SEQUENCES IN SCHEMA vetcare

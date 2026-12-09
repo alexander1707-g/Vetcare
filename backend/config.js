@@ -15,7 +15,23 @@ import path from 'node:path';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: [path.join(dir, '.env.local'), path.join(dir, '.env')] });
 
-const { DATABASE_URL, DB_SSL, PORT, CORS_ORIGIN } = process.env;
+const {
+  DATABASE_URL,
+  DB_SSL,
+  PORT,
+  CORS_ORIGIN,
+  JWT_SECRET,
+  JWT_EXPIRES_IN,
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  SMTP_HOST,
+  SMTP_PORT,
+  SMTP_SECURE,
+  SMTP_USER,
+  SMTP_PASSWORD,
+  EMAIL_FROM,
+  FRONTEND_URL,
+} = process.env;
 
 if (!DATABASE_URL) {
   console.error('❌ Falta la variable DATABASE_URL (ver backend/.env.example).');
@@ -45,6 +61,24 @@ const config = Object.freeze({
 
   /** Orígenes permitidos por CORS (lista). ['*'] = cualquiera. */
   corsOrigins: (CORS_ORIGIN || '*').split(',').map((s) => s.trim()),
+
+  auth: Object.freeze({
+    jwtSecret: JWT_SECRET || '',
+    jwtExpiresIn: JWT_EXPIRES_IN || '8h',
+    adminEmail: (ADMIN_EMAIL || '').trim().toLowerCase(),
+    adminPassword: ADMIN_PASSWORD || '',
+  }),
+
+  email: Object.freeze({
+    host: SMTP_HOST || '',
+    port: Number(SMTP_PORT || 587),
+    secure: SMTP_SECURE === 'true' || (!SMTP_SECURE && SMTP_PORT === '465'),
+    user: SMTP_USER || '',
+    password: SMTP_PASSWORD || '',
+    from: EMAIL_FROM || '',
+    frontendUrl: (FRONTEND_URL || '').replace(/\/+$/, ''),
+    enabled: Boolean(SMTP_HOST && SMTP_USER && SMTP_PASSWORD && EMAIL_FROM && FRONTEND_URL),
+  }),
 
   db: Object.freeze({
     url: DATABASE_URL,
