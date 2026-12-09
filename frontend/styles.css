@@ -19,8 +19,6 @@ code { background: #e4e7eb; padding: 2px 6px; border-radius: 4px; font-size: .85
 .elemento-navegacion { background: transparent; color: #d5e0ee; text-align: left; border: 0; padding: 12px 14px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
 .elemento-navegacion:hover { background: rgba(255,255,255,.08); }
 .elemento-navegacion.activo { background: #2563eb; color: #fff; font-weight: 600; }
-.caja-de-la-api { margin-top: auto; background: #243b5a; border-radius: 12px; padding: 12px; font-size: .85rem; color: #9fb3cc; display: flex; flex-direction: column; gap: 6px; }
-.caja-de-la-api code { background: #11294a; color: #7cc0ff; word-break: break-all; padding: 6px 8px; }
 
 .contenido { flex: 1; min-width: 0; padding: 28px 28px 90px; }
 .encabezado-de-vista { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
@@ -51,19 +49,15 @@ code { background: #e4e7eb; padding: 2px 6px; border-radius: 4px; font-size: .85
 [aria-expanded="true"] > .flecha-desplegable { transform: rotate(-135deg); margin: 4px 2px 0 2px; }
 .boton[aria-expanded="true"].boton-secundario { background: #2563eb; color: #fff; }
 
-/* ---------- Tarjetas y diagnóstico ---------- */
+/* ---------- Tarjetas ---------- */
 .tarjeta { background: #fff; border-radius: 12px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #f4f6f8; padding: 10px; border-radius: 6px; font-size: .85rem; max-height: 260px; overflow: auto; }
-.insignia { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #e4e7eb; color: #3e4c59; }
-.insignia.ok { background: #c6f7d0; color: #05603a; }
-.insignia.error { background: #ffd6d6; color: #8a1c1c; }
 
 /* ---------- Paneles desplegables (animación de altura sin conocer la altura) ---------- */
 .panel-desplegable { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s ease, opacity .3s ease; }
 .panel-desplegable.abierto { grid-template-rows: 1fr; opacity: 1; }
 .panel-contenido { overflow: hidden; min-height: 0; }
-.formulario-veterinario { border: 1px solid #dbe5f5; border-top: 4px solid #2563eb; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 60%); }
-#panel-formulario-editar .formulario-veterinario { border-top-color: #f59e0b; background: linear-gradient(180deg, #fffaf0 0%, #ffffff 60%); }
+.formulario-veterinario, .formulario-mascota { border: 1px solid #dbe5f5; border-top: 4px solid #2563eb; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 60%); }
+#panel-formulario-editar .formulario-veterinario, #panel-formulario-mascota.editando .formulario-mascota { border-top-color: #f59e0b; background: linear-gradient(180deg, #fffaf0 0%, #ffffff 60%); }
 .formulario-encabezado { margin-bottom: 14px; }
 .formulario-encabezado h2 { font-size: 1.15rem; margin-bottom: 4px; }
 .formulario-encabezado p { margin: 0; }
@@ -77,11 +71,14 @@ pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #f4f
 .campo-formulario input[type="text"],
 .campo-formulario input[type="tel"],
 .campo-formulario input[type="email"],
+.campo-formulario input[type="number"],
+.campo-formulario select,
 .campo-formulario input[type="date"] { font: inherit; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; width: 100%; transition: border-color .2s, box-shadow .2s; }
-.campo-formulario input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+.campo-formulario input:focus, .campo-formulario select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
 .campo-error { margin: 0; min-height: 0; font-size: .78rem; color: #b42318; }
 .campo-error:empty { display: none; }
 .campo-formulario.con-error input,
+.campo-formulario.con-error select,
 .campo-formulario.con-error .desplegable-boton { border-color: #d92d20; background: #fffafa; }
 
 /* Interruptor de estado activo */
@@ -132,7 +129,7 @@ tbody tr:hover { background: #f8fafc; }
 .barra-de-herramientas input, .barra-de-herramientas select { font: inherit; padding: 9px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; }
 .barra-de-herramientas input { flex: 1; min-width: 0; }
 .barra-de-herramientas input:focus, .barra-de-herramientas select:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
-#veterinarios-contador { margin: 12px 0 0; }
+#veterinarios-contador, #mascotas-contador { margin: 12px 0 0; }
 
 /* ---------- Paginación ---------- */
 .paginacion { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
@@ -159,8 +156,7 @@ tbody tr:hover { background: #f8fafc; }
   .disposicion { flex-direction: column; }
   .barra-lateral { width: 100%; height: auto; position: static; padding: 14px; gap: 12px; }
   .navegacion { flex-direction: row; flex-wrap: wrap; }
-  .caja-de-la-api { margin-top: 0; }
-  .contenido { padding: 18px 12px 40px; }
+    .contenido { padding: 18px 12px 40px; }
   .control-flotante-de-filas { left: 12px; bottom: 12px; }
   .encabezado-de-vista { flex-direction: column; }
   .grupo-de-acciones { justify-content: flex-start; }
@@ -184,14 +180,60 @@ tbody tr:hover { background: #f8fafc; }
 @keyframes entrada-de-dialogo { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 
 /* ---------- Reportes ---------- */
-.titulo-de-grupo { margin: 26px 0 0; font-size: 1.1rem; }
-.rejilla-de-reportes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
-.tarjeta-de-reporte { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; font: inherit; background: #fff; border: 0; border-top: 4px solid #2563eb; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
-.rejilla-de-reportes.veterinarios .tarjeta-de-reporte { border-top-color: #16a34a; }
-.tarjeta-de-reporte:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(15, 23, 42, .12); }
-.tarjeta-de-reporte.activa { background: #eaf1ff; box-shadow: inset 0 0 0 2px #2563eb; }
-.rejilla-de-reportes.veterinarios .tarjeta-de-reporte.activa { background: #ecfdf3; box-shadow: inset 0 0 0 2px #16a34a; }
-.tarjeta-de-reporte:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.reporte-icono { font-size: 1.6rem; line-height: 1; }
-.etiqueta-sql { font-size: .72rem; padding: 2px 9px; border-radius: 999px; background: #e4e7eb; color: #3e4c59; }
-@media (prefers-reduced-motion: reduce) { .tarjeta-de-reporte, .dialogo-confirmacion[open] { transition: none; animation: none; } }
+/* Árbol de informes */
+.arbol-de-reportes { margin-top: 0; padding: 10px; }
+.arbol-grupo { display: flex; align-items: center; gap: 10px; width: 100%; font: inherit; font-size: 1.02rem; font-weight: 600; text-align: left; color: #1f2933; background: transparent; border: 0; border-radius: 10px; padding: 12px 12px; cursor: pointer; transition: background .15s; }
+.arbol-grupo:hover { background: #eaf1ff; }
+.arbol-grupo.veterinarios:hover { background: #ecfdf3; }
+.arbol-grupo:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.arbol-hijos { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 8px 17px; padding-left: 12px; border-left: 2px solid #bcd0f5; }
+.arbol-hijos.veterinarios { border-left-color: #a7e3bd; }
+.arbol-reporte { display: flex; align-items: center; gap: 10px; width: 100%; font: inherit; font-size: .95rem; text-align: left; color: #1f2933; background: transparent; border: 0; border-radius: 8px; padding: 9px 10px; cursor: pointer; transition: background .15s; }
+.arbol-reporte:hover { background: #f0f4fa; }
+.arbol-reporte.activa { background: #eaf1ff; box-shadow: inset 0 0 0 2px #2563eb; font-weight: 600; }
+.arbol-hijos.veterinarios .arbol-reporte.activa { background: #ecfdf3; box-shadow: inset 0 0 0 2px #16a34a; }
+.arbol-reporte:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.reporte-icono { font-size: 1.3rem; line-height: 1; }
+.reporte-encabezado-de-tarjeta { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.reporte-encabezado-de-tarjeta p { margin: 0 0 8px; }
+@media (prefers-reduced-motion: reduce) { .arbol-grupo, .arbol-reporte, .dialogo-confirmacion[open] { transition: none; animation: none; } }
+
+/* ---------- Pantalla de login ---------- */
+.pagina-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #11294a, #2563eb); }
+.tarjeta-login { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 32px 28px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.login-marca { text-align: center; margin-bottom: 24px; }
+.login-marca h1 { margin: 4px 0; }
+.login-marca p { margin: 0; }
+#formulario-login { display: flex; flex-direction: column; gap: 16px; }
+.campo-formulario input[type="password"] { font: inherit; padding: 10px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; width: 100%; }
+.campo-formulario input[type="password"]:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+.login-contrasena { display: flex; gap: 8px; }
+.login-boton { width: 100%; padding: 12px; }
+.login-ayuda { text-align: center; margin: 20px 0 0; }
+
+/* Botón de cerrar sesión en la barra lateral */
+.boton-cerrar-sesion { margin-top: auto; background: rgba(255,255,255,.1); color: #d5e0ee; }
+.boton-cerrar-sesion:hover { background: rgba(255,255,255,.2); }
+
+/* ---------- Reportes: lista a la izquierda, tabla a la derecha ---------- */
+.reportes-disposicion { display: grid; margin-top: 16px; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.reportes-detalle { position: sticky; top: 16px; }
+.reporte-vacio { text-align: center; padding: 48px 16px; }
+@media (max-width: 900px) {
+  .reportes-disposicion { grid-template-columns: 1fr; }
+  .reportes-detalle { position: static; }
+}
+
+/* Búsqueda dentro del reporte */
+.reporte-busqueda { margin: 4px 0 12px; }
+.reporte-busqueda input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; }
+.reporte-busqueda input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+
+/* ---------- Campos obligatorios y registro ---------- */
+.requerido { color: #d92d20; font-weight: 700; }
+.nota-obligatorios { margin: 0; }
+#formulario-registro { display: flex; flex-direction: column; gap: 16px; }
+#formulario-registro[hidden], #formulario-login[hidden] { display: none; }
+.login-alterno { margin: 4px 0 0; text-align: center; font-size: .85rem; color: #52606d; display: flex; flex-direction: column; gap: 8px; }
+.registro-exito { margin: 0; padding: 10px 12px; border-radius: 8px; background: #ecfdf3; color: #067647; border: 1px solid #abefc6; font-size: .85rem; }
+.registro-exito[hidden] { display: none; }

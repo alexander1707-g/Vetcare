@@ -1,10 +1,12 @@
-// SQL de los reportes de mascotas (pets). Cada consulta es una constante,
-// escrita a mano. No reciben parámetros del usuario, por lo que no hay
-// concatenación de texto.
+/**
+ * SQL de los reportes de mascotas (vetcare.pets).
+ * Son consultas fijas, sin parámetros del usuario, por lo que no hay concatenación de texto.
+ */
 
-// 1. JOIN de 3 o más tablas
-// Pregunta: ¿Qué mascotas tiene cada cliente, indicando su raza, especie,
-// sexo y peso en kilogramos?
+/**
+ * Reporte 1: INNER JOIN de 4 tablas.
+ * Pregunta: ¿Qué mascotas tiene cada cliente, indicando su raza, especie, sexo y peso en kilogramos?
+ */
 export const MASCOTAS_POR_CLIENTE = `
   SELECT
       mascota.id AS id_mascota,
@@ -22,8 +24,10 @@ export const MASCOTAS_POR_CLIENTE = `
   ORDER BY dueno ASC, mascota.name ASC
 `;
 
-// 2. LEFT JOIN
-// Pregunta: ¿Qué mascotas registradas en la clínica nunca han tenido una cita médica?
+/**
+ * Reporte 2: LEFT JOIN.
+ * Pregunta: ¿Qué mascotas registradas en la clínica nunca han tenido una cita médica?
+ */
 export const MASCOTAS_SIN_CITAS = `
   SELECT
       mascota.id AS id_mascota,
@@ -41,8 +45,10 @@ export const MASCOTAS_SIN_CITAS = `
   ORDER BY mascota.name ASC
 `;
 
-// 3. Función de agregación + GROUP BY
-// Pregunta: ¿Cuántas mascotas hay por especie y cuál es su peso promedio, mínimo y máximo?
+/**
+ * Reporte 3: funciones de agregación (COUNT, AVG, MIN, MAX) + GROUP BY.
+ * Pregunta: ¿Cuántas mascotas hay por especie y cuál es su peso promedio, mínimo y máximo?
+ */
 export const MASCOTAS_POR_ESPECIE = `
   SELECT
       especie.name AS especie,
@@ -57,8 +63,10 @@ export const MASCOTAS_POR_ESPECIE = `
   ORDER BY total_mascotas DESC
 `;
 
-// 4. GROUP BY + HAVING
-// Pregunta: ¿Qué clientes tienen más de una mascota registrada y cuántas tienen en total?
+/**
+ * Reporte 4: GROUP BY + HAVING.
+ * Pregunta: ¿Qué clientes tienen más de una mascota registrada y cuántas tienen en total?
+ */
 export const CLIENTES_CON_VARIAS_MASCOTAS = `
   SELECT
       cliente.document_number AS documento,

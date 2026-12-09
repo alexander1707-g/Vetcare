@@ -23,8 +23,8 @@ function construirCamposDelFormulario(prefijo) {
     .map(
       (campo) => `
       <div class="campo-formulario" id="${prefijo}-${campo.nombre}-contenedor">
-        <label for="${prefijo}-${campo.nombre}">${campo.etiqueta}</label>
-        <input id="${prefijo}-${campo.nombre}" name="${campo.nombre}" type="${campo.tipo}"
+        <label for="${prefijo}-${campo.nombre}">${campo.etiqueta} <span class="requerido" aria-hidden="true">*</span></label>
+        <input id="${prefijo}-${campo.nombre}" name="${campo.nombre}" type="${campo.tipo}" aria-required="true"
                placeholder="${campo.marcadorDePosicion}" autocomplete="${campo.autocompletar}">
         <p class="campo-error" id="${prefijo}-${campo.nombre}-error" role="alert"></p>
       </div>`
@@ -33,7 +33,7 @@ function construirCamposDelFormulario(prefijo) {
 
   const campoDeEspecialidad = `
       <div class="campo-formulario campo-ancho" id="${prefijo}-specialty_id-contenedor">
-        <span class="etiqueta-del-campo">Especialidad</span>
+        <span class="etiqueta-del-campo">Especialidad <span class="requerido" aria-hidden="true">*</span></span>
         <div class="desplegable-especialidades" id="${prefijo}-desplegable-especialidades">
           <button type="button" class="desplegable-boton" aria-haspopup="listbox"
                   aria-expanded="false" aria-controls="${prefijo}-lista-de-especialidades">
@@ -123,14 +123,6 @@ const PATRON_TARJETA_PROFESIONAL = /^[A-Za-z0-9-]{3,20}$/;
 const PATRON_TELEFONO = /^[0-9+()\s-]{7,20}$/;
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PATRON_NOMBRE = /^[\p{L}][\p{L}\s'.-]*$/u;
-
-function obtenerFechaActualComoTexto() {
-  const fecha = new Date();
-  const anio = fecha.getFullYear();
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const dia = String(fecha.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
-}
 
 function leerDatosDelFormulario(prefijo, desplegableDeEspecialidades) {
   const datos = {};

@@ -228,7 +228,7 @@ Abrir en el navegador:
 http://127.0.0.1:5500
 ```
 
-El archivo `frontend/js/config.js` permite seleccionar la API local o la dirección del backend desplegado.
+La URL del backend se define con la variable de entorno `API_URL` (en Vercel o en `frontend/.env.local`). El script `frontend/scripts/generar-env.js` la vuelca en `frontend/js/env.js` durante el build y `frontend/js/config.js` la lee.
 
 ---
 
@@ -465,7 +465,7 @@ Actualmente, para el módulo de veterinarios, la interfaz permite consultar info
 | Formularios del CRUD de veterinarios | No incluidos actualmente |
 | Páginas de reportes de veterinarios | No incluidas actualmente |
 
-La URL del backend se configura mediante `frontend/js/config.js`, que permite utilizar la dirección local durante el desarrollo y la dirección de Render en producción.
+La URL del backend se configura con la variable de entorno `API_URL`: en Vercel (Settings > Environment Variables, valor `https://vetcare-k3uk.onrender.com`, sin barra final) y en local mediante `frontend/.env.local` (ver `frontend/.env.example`). En Vercel usa Root Directory `frontend`, Build Command `npm run build` y Output Directory `.`.
 
 ---
 
@@ -516,7 +516,7 @@ Los cambios realizados en el código local deben publicarse en el repositorio y 
 | `Missing script: "dev"` | El comando se ejecutó fuera de `backend`. Entrar primero en esa carpeta. |
 | Falta la variable `DATABASE_URL` | Revisar que exista `backend/.env.local` y que contenga la variable correctamente configurada. |
 | Error de conexión con PostgreSQL | Verificar el host, la contraseña, la base de datos y el usuario de conexión. |
-| El frontend no carga datos | Comprobar que el backend esté activo y que `frontend/js/config.js` tenga la URL correcta. |
+| El frontend no carga datos | Comprobar que el backend esté activo y que la variable `API_URL` esté definida en Vercel (y redesplegar). |
 | Error de CORS | Configurar `CORS_ORIGIN` con el origen exacto del frontend. |
 | La primera petición a Render tarda | El servicio gratuito puede entrar en reposo. Esperar a que termine el arranque. |
 | Una ruta funciona localmente, pero devuelve 404 en Render | Comprobar que los últimos cambios se hayan enviado al repositorio y que Render haya completado el despliegue. |
