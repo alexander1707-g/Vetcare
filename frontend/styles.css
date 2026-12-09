@@ -231,3 +231,12 @@ tbody tr:hover { background: #f8fafc; }
 .reporte-busqueda { margin: 4px 0 12px; }
 .reporte-busqueda input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; }
 .reporte-busqueda input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+
+/* ---------- Campos obligatorios y registro ---------- */
+.requerido { color: #d92d20; font-weight: 700; }
+.nota-obligatorios { margin: 0; }
+#formulario-registro { display: flex; flex-direction: column; gap: 16px; }
+#formulario-registro[hidden], #formulario-login[hidden] { display: none; }
+.login-alterno { margin: 4px 0 0; text-align: center; font-size: .85rem; color: #52606d; display: flex; flex-direction: column; gap: 8px; }
+.registro-exito { margin: 0; padding: 10px 12px; border-radius: 8px; background: #ecfdf3; color: #067647; border: 1px solid #abefc6; font-size: .85rem; }
+.registro-exito[hidden] { display: none; }
