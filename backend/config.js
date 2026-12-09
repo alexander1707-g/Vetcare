@@ -24,13 +24,6 @@ const {
   JWT_EXPIRES_IN,
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
-  SMTP_HOST,
-  SMTP_PORT,
-  SMTP_SECURE,
-  SMTP_USER,
-  SMTP_PASSWORD,
-  EMAIL_FROM,
-  FRONTEND_URL,
 } = process.env;
 
 if (!DATABASE_URL) {
@@ -67,17 +60,6 @@ const config = Object.freeze({
     jwtExpiresIn: JWT_EXPIRES_IN || '8h',
     adminEmail: (ADMIN_EMAIL || '').trim().toLowerCase(),
     adminPassword: ADMIN_PASSWORD || '',
-  }),
-
-  email: Object.freeze({
-    host: SMTP_HOST || '',
-    port: Number(SMTP_PORT || 587),
-    secure: SMTP_SECURE === 'true' || (!SMTP_SECURE && SMTP_PORT === '465'),
-    user: SMTP_USER || '',
-    password: SMTP_PASSWORD || '',
-    from: EMAIL_FROM || '',
-    frontendUrl: (FRONTEND_URL || '').replace(/\/+$/, ''),
-    enabled: Boolean(SMTP_HOST && SMTP_USER && SMTP_PASSWORD && EMAIL_FROM && FRONTEND_URL),
   }),
 
   db: Object.freeze({
