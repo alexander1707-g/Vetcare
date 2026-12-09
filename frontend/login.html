@@ -12,20 +12,21 @@
     <div class="login-marca">
       <span class="marca-icono">🐾</span>
       <h1>VetCare</h1>
-      <p class="texto-tenue">Inicia sesión para continuar</p>
+      <p class="texto-tenue" id="login-subtitulo">Inicia sesión para continuar</p>
     </div>
 
     <form id="formulario-login" novalidate>
+      <p class="texto-tenue texto-pequeno nota-obligatorios">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios.</p>
       <div class="campo-formulario">
-        <label for="login-correo">Correo electrónico</label>
-        <input id="login-correo" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="username" autofocus>
+        <label for="login-correo">Correo electrónico <span class="requerido" aria-hidden="true">*</span></label>
+        <input id="login-correo" type="email" required aria-required="true" placeholder="tucorreo@ejemplo.com" autocomplete="username" autofocus>
         <p class="campo-error" id="login-correo-error" role="alert"></p>
       </div>
 
       <div class="campo-formulario">
-        <label for="login-contrasena">Contraseña</label>
+        <label for="login-contrasena">Contraseña <span class="requerido" aria-hidden="true">*</span></label>
         <div class="login-contrasena">
-          <input id="login-contrasena" type="password" placeholder="Tu contraseña" autocomplete="current-password">
+          <input id="login-contrasena" type="password" required aria-required="true" placeholder="Tu contraseña" autocomplete="current-password">
           <button id="login-mostrar-contrasena" class="boton boton-fantasma boton-pequeno" type="button">Mostrar</button>
         </div>
         <p class="campo-error" id="login-contrasena-error" role="alert"></p>
@@ -34,6 +35,47 @@
       <p class="campo-error" id="login-error-general" role="alert"></p>
 
       <button class="boton boton-primario login-boton" type="submit">Ingresar</button>
+
+      <p class="login-alterno">¿No tienes cuenta?
+        <button id="ir-a-registro" class="boton boton-secundario login-boton" type="button">Registrarse</button>
+      </p>
+    </form>
+
+    <form id="formulario-registro" novalidate hidden>
+      <p class="texto-tenue texto-pequeno nota-obligatorios">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios.</p>
+
+      <div class="campo-formulario">
+        <label for="registro-nombre">Nombre completo <span class="requerido" aria-hidden="true">*</span></label>
+        <input id="registro-nombre" type="text" maxlength="120" required aria-required="true" placeholder="Ej. Laura Gómez" autocomplete="name">
+        <p class="campo-error" id="registro-nombre-error" role="alert"></p>
+      </div>
+
+      <div class="campo-formulario">
+        <label for="registro-correo">Correo electrónico <span class="requerido" aria-hidden="true">*</span></label>
+        <input id="registro-correo" type="email" maxlength="180" required aria-required="true" placeholder="tucorreo@ejemplo.com" autocomplete="email">
+        <p class="campo-error" id="registro-correo-error" role="alert"></p>
+      </div>
+
+      <div class="campo-formulario">
+        <label for="registro-contrasena">Contraseña <span class="requerido" aria-hidden="true">*</span></label>
+        <input id="registro-contrasena" type="password" required aria-required="true" placeholder="Mínimo 12 caracteres" autocomplete="new-password">
+        <p class="campo-error" id="registro-contrasena-error" role="alert"></p>
+      </div>
+
+      <div class="campo-formulario">
+        <label for="registro-confirmar">Confirmar contraseña <span class="requerido" aria-hidden="true">*</span></label>
+        <input id="registro-confirmar" type="password" required aria-required="true" placeholder="Repite tu contraseña" autocomplete="new-password">
+        <p class="campo-error" id="registro-confirmar-error" role="alert"></p>
+      </div>
+
+      <p class="campo-error" id="registro-error-general" role="alert"></p>
+      <p class="registro-exito" id="registro-exito" role="status" hidden></p>
+
+      <button class="boton boton-primario login-boton" type="submit">Crear cuenta</button>
+
+      <p class="login-alterno">¿Ya tienes cuenta?
+        <button id="ir-a-login" class="boton boton-fantasma login-boton" type="button">Volver a iniciar sesión</button>
+      </p>
     </form>
 
   </main>

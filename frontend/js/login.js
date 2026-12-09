@@ -64,3 +64,114 @@ botonMostrar.addEventListener('click', () => {
   campoContrasena.type = estaOculta ? 'text' : 'password';
   botonMostrar.textContent = estaOculta ? 'Ocultar' : 'Mostrar';
 });
+
+/* ---------------------------------------------------------------------
+   Registro de cuenta nueva (POST /api/auth/register)
+   --------------------------------------------------------------------- */
+const formularioRegistro = document.getElementById('formulario-registro');
+const subtitulo = document.getElementById('login-subtitulo');
+const campoNombreRegistro = document.getElementById('registro-nombre');
+const campoCorreoRegistro = document.getElementById('registro-correo');
+const campoContrasenaRegistro = document.getElementById('registro-contrasena');
+const campoConfirmarRegistro = document.getElementById('registro-confirmar');
+const mensajeExitoRegistro = document.getElementById('registro-exito');
+const erroresRegistro = {
+  nombre: document.getElementById('registro-nombre-error'),
+  correo: document.getElementById('registro-correo-error'),
+  contrasena: document.getElementById('registro-contrasena-error'),
+  confirmar: document.getElementById('registro-confirmar-error'),
+  general: document.getElementById('registro-error-general'),
+};
+
+function limpiarErroresRegistro() {
+  Object.values(erroresRegistro).forEach((elemento) => { elemento.textContent = ''; });
+  mensajeExitoRegistro.hidden = true;
+  mensajeExitoRegistro.textContent = '';
+}
+
+function mostrarVista(vista) {
+  const registrando = vista === 'registro';
+  formulario.hidden = registrando;
+  formularioRegistro.hidden = !registrando;
+  subtitulo.textContent = registrando ? 'Crea tu cuenta' : 'Inicia sesión para continuar';
+  limpiarErrores();
+  limpiarErroresRegistro();
+  (registrando ? campoNombreRegistro : campoCorreo).focus();
+}
+
+document.getElementById('ir-a-registro').addEventListener('click', () => mostrarVista('registro'));
+document.getElementById('ir-a-login').addEventListener('click', () => mostrarVista('login'));
+
+formularioRegistro.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  limpiarErroresRegistro();
+
+  const nombre = campoNombreRegistro.value.trim();
+  const correo = campoCorreoRegistro.value.trim().toLowerCase();
+  const contrasena = campoContrasenaRegistro.value;
+  const confirmacion = campoConfirmarRegistro.value;
+  let hayErrores = false;
+
+  if (!nombre) {
+    erroresRegistro.nombre.textContent = 'Escribe tu nombre.';
+    hayErrores = true;
+  } else if (nombre.length < 2 || nombre.length > 120) {
+    erroresRegistro.nombre.textContent = 'El nombre debe tener entre 2 y 120 caracteres.';
+    hayErrores = true;
+  }
+
+  if (!correo) {
+    erroresRegistro.correo.textContent = 'Escribe tu correo.';
+    hayErrores = true;
+  } else if (correo.length > 180 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    erroresRegistro.correo.textContent = 'El correo no es válido.';
+    hayErrores = true;
+  }
+
+  if (!contrasena) {
+    erroresRegistro.contrasena.textContent = 'Escribe una contraseña.';
+    hayErrores = true;
+  } else if (contrasena.length < 12) {
+    erroresRegistro.contrasena.textContent = 'La contraseña debe tener al menos 12 caracteres.';
+    hayErrores = true;
+  } else if (new TextEncoder().encode(contrasena).length > 72) {
+    erroresRegistro.contrasena.textContent = 'La contraseña no puede superar 72 bytes.';
+    hayErrores = true;
+  }
+
+  if (!confirmacion) {
+    erroresRegistro.confirmar.textContent = 'Confirma tu contraseña.';
+    hayErrores = true;
+  } else if (confirmacion !== contrasena) {
+    erroresRegistro.confirmar.textContent = 'Las contraseñas no coinciden.';
+    hayErrores = true;
+  }
+
+  if (hayErrores) return;
+
+  const botonCrear = formularioRegistro.querySelector('[type="submit"]');
+  botonCrear.disabled = true;
+  botonCrear.textContent = 'Creando cuenta…';
+  try {
+    const resultado = exigirRespuestaCorrecta(await pedirALaApi('/api/auth/register', {
+      metodo: 'POST',
+      cuerpo: { name: nombre, email: correo, password: contrasena },
+    }));
+    mensajeExitoRegistro.textContent = resultado.message
+      || 'Cuenta creada. Revisa tu correo y confirma el enlace para activarla.';
+    mensajeExitoRegistro.hidden = false;
+    formularioRegistro.reset();
+  } catch (error) {
+    erroresRegistro.general.textContent = error.message || 'No se pudo crear la cuenta. Inténtalo de nuevo.';
+  } finally {
+    botonCrear.disabled = false;
+    botonCrear.textContent = 'Crear cuenta';
+  }
+});
+
+// Botones para ver u ocultar las contraseñas del registro (no hay uno por campo: se limpian al volver).
+[campoContrasenaRegistro, campoConfirmarRegistro].forEach((campo) => {
+  campo.addEventListener('input', () => {
+    campo.closest('.campo-formulario').classList.remove('con-error');
+  });
+});
