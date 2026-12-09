@@ -7,12 +7,23 @@
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
-  <!-- Protección: si no hay sesión, vuelve al login antes de mostrar nada -->
+  <style>
+    #estado-autenticacion { max-width: 34rem; margin: 15vh auto; padding: 1.5rem; text-align: center; }
+    #estado-autenticacion[hidden], #aplicacion[hidden] { display: none; }
+  </style>
   <script src="js/sesion.js"></script>
-  <script>if (!obtenerSesion()) window.location.replace('login.html');</script>
+  <script src="js/env.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/proteger-app.js"></script>
 </head>
 <body>
-  <div class="disposicion">
+  <main id="estado-autenticacion" role="status" aria-live="polite">
+    <p id="estado-autenticacion-mensaje">Verificando tu sesión…</p>
+    <button id="autenticacion-reintentar" class="boton boton-secundario" type="button" hidden>Reintentar</button>
+    <button id="autenticacion-cerrar-sesion" class="boton boton-fantasma" type="button" hidden>Cerrar sesión</button>
+  </main>
+  <div id="aplicacion" class="disposicion" hidden>
     <aside class="barra-lateral">
       <div class="marca">
         <img class="marca-logo" src="img/logo-blanco.png" alt="VetCare">
@@ -51,18 +62,18 @@
             <form id="formulario-mascota" class="tarjeta formulario-mascota" novalidate>
               <div class="formulario-encabezado">
                 <h2 id="mascota-formulario-titulo">➕ Registrar nueva mascota</h2>
-                <p class="texto-tenue texto-pequeno" id="mascota-formulario-ayuda">Los campos con * son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.</p>
+                <p class="texto-tenue texto-pequeno" id="mascota-formulario-ayuda">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.</p>
               </div>
 
               <div class="formulario-cuadricula">
                 <div class="campo-formulario" id="mascota-name-contenedor">
-                  <label for="mascota-name">Nombre *</label>
+                  <label for="mascota-name">Nombre <span class="requerido" aria-hidden="true">*</span></label>
                   <input id="mascota-name" name="name" type="text" maxlength="60" placeholder="Ej. Firulais" autocomplete="off">
                   <p class="campo-error" id="mascota-name-error" role="alert"></p>
                 </div>
 
                 <div class="campo-formulario" id="mascota-sex-contenedor">
-                  <label for="mascota-sex">Sexo *</label>
+                  <label for="mascota-sex">Sexo <span class="requerido" aria-hidden="true">*</span></label>
                   <select id="mascota-sex" name="sex">
                     <option value="">Selecciona…</option>
                     <option value="Macho">Macho</option>
@@ -72,13 +83,13 @@
                 </div>
 
                 <div class="campo-formulario" id="mascota-client_id-contenedor">
-                  <label for="mascota-client_id">ID del cliente (dueño) *</label>
+                  <label for="mascota-client_id">ID del cliente (dueño) <span class="requerido" aria-hidden="true">*</span></label>
                   <input id="mascota-client_id" name="client_id" type="number" min="1" step="1" placeholder="Ej. 1">
                   <p class="campo-error" id="mascota-client_id-error" role="alert"></p>
                 </div>
 
                 <div class="campo-formulario" id="mascota-breed_id-contenedor">
-                  <label for="mascota-breed_id">ID de la raza *</label>
+                  <label for="mascota-breed_id">ID de la raza <span class="requerido" aria-hidden="true">*</span></label>
                   <input id="mascota-breed_id" name="breed_id" type="number" min="1" step="1" placeholder="Ej. 1">
                   <p class="campo-error" id="mascota-breed_id-error" role="alert"></p>
                 </div>
@@ -204,7 +215,7 @@
             <form id="formulario-crear" class="tarjeta formulario-veterinario" novalidate>
               <div class="formulario-encabezado">
                 <h2>➕ Registrar nuevo veterinario</h2>
-                <p class="texto-tenue texto-pequeno">Todos los campos son obligatorios. Se enviarán con <code>POST /api/veterinarios</code>.</p>
+                <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/veterinarios</code>.</p>
               </div>
               <div class="formulario-cuadricula" id="campos-formulario-crear"></div>
               <div class="formulario-acciones">
@@ -223,7 +234,7 @@
               <form id="formulario-editar" novalidate>
                 <div class="formulario-encabezado">
                   <h2>✏️ Editando a <span id="editar-nombre-del-veterinario"></span></h2>
-                  <p class="texto-tenue texto-pequeno">Se enviarán los cambios con <code>PUT /api/veterinarios/:id</code>.</p>
+                  <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán los cambios con <code>PUT /api/veterinarios/:id</code>.</p>
                 </div>
                 <div class="formulario-cuadricula" id="campos-formulario-editar"></div>
                 <div class="formulario-acciones">
@@ -406,10 +417,7 @@
   <!-- Mensajes de éxito y error -->
   <div id="contenedor-de-notificaciones" class="contenedor-de-notificaciones" aria-live="polite"></div>
 
-  <script src="js/env.js"></script>
-  <script src="js/config.js"></script>
   <script src="js/utilidades.js"></script>
-  <script src="js/api.js"></script>
   <script src="js/mascotas.js"></script>
   <script src="js/especialidades.js"></script>
   <script src="js/formulario-veterinarios.js"></script>
