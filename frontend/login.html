@@ -33,6 +33,7 @@
         <p class="campo-error" id="login-contrasena-error" role="alert"></p>
       </div>
 
+      <p class="registro-exito" id="login-exito" role="status" hidden></p>
       <p class="campo-error" id="login-error-general" role="alert"></p>
 
       <button class="boton boton-primario login-boton" type="submit">Ingresar</button>
@@ -47,7 +48,7 @@
 
       <div class="campo-formulario">
         <label for="registro-nombre">Nombre completo <span class="requerido" aria-hidden="true">*</span></label>
-        <input id="registro-nombre" type="text" maxlength="120" required aria-required="true" placeholder="Ej. Laura Gómez" autocomplete="name">
+        <input id="registro-nombre" type="text" maxlength="120" required aria-required="true" placeholder="Nombre y apellido. Ej. Laura Gómez" autocomplete="name">
         <p class="campo-error" id="registro-nombre-error" role="alert"></p>
       </div>
 
@@ -59,13 +60,19 @@
 
       <div class="campo-formulario">
         <label for="registro-contrasena">Contraseña <span class="requerido" aria-hidden="true">*</span></label>
-        <input id="registro-contrasena" type="password" required aria-required="true" placeholder="Mínimo 12 caracteres" autocomplete="new-password">
+        <div class="login-contrasena">
+          <input id="registro-contrasena" type="password" required aria-required="true" placeholder="Mínimo 12 caracteres" autocomplete="new-password">
+          <button id="registro-contrasena-mostrar" class="boton boton-fantasma boton-pequeno" type="button" aria-controls="registro-contrasena">Mostrar</button>
+        </div>
         <p class="campo-error" id="registro-contrasena-error" role="alert"></p>
       </div>
 
       <div class="campo-formulario">
         <label for="registro-confirmar">Confirmar contraseña <span class="requerido" aria-hidden="true">*</span></label>
-        <input id="registro-confirmar" type="password" required aria-required="true" placeholder="Repite tu contraseña" autocomplete="new-password">
+        <div class="login-contrasena">
+          <input id="registro-confirmar" type="password" required aria-required="true" placeholder="Repite tu contraseña" autocomplete="new-password">
+          <button id="registro-confirmar-mostrar" class="boton boton-fantasma boton-pequeno" type="button" aria-controls="registro-confirmar">Mostrar</button>
+        </div>
         <p class="campo-error" id="registro-confirmar-error" role="alert"></p>
       </div>
 

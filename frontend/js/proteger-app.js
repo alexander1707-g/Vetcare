@@ -59,8 +59,8 @@ window.vetcareAuthReady = new Promise((resolver) => {
       return;
     }
 
-    const identidad = contenido.user.name || contenido.user.email;
-    document.getElementById('boton-cerrar-sesion').textContent = `🚪 Cerrar sesión (${identidad})`;
+    document.getElementById('usuario-nombre').textContent = contenido.user.name || 'Administrador';
+    document.getElementById('usuario-correo').textContent = contenido.user.email || '';
     elementoEstadoAutenticacion.hidden = true;
     aplicacion.hidden = false;
     resolver(contenido.user);

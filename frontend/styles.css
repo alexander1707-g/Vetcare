@@ -215,7 +215,12 @@ tbody tr:hover { background: #f8fafc; }
 .login-ayuda { text-align: center; margin: 20px 0 0; }
 
 /* Botón de cerrar sesión en la barra lateral */
-.boton-cerrar-sesion { margin-top: auto; background: rgba(255,255,255,.1); color: #d5e0ee; }
+.sesion-usuario { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.usuario-info { padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.06); text-align: center; min-width: 0; }
+.usuario-info strong { display: block; font-size: .95rem; color: #fff; overflow-wrap: anywhere; }
+.usuario-info small { display: block; margin-top: 2px; color: #9fb3cc; overflow-wrap: anywhere; }
+.usuario-info small:empty { display: none; }
+.boton-cerrar-sesion { background: rgba(255,255,255,.1); color: #d5e0ee; }
 .boton-cerrar-sesion:hover { background: rgba(255,255,255,.2); }
 
 /* ---------- Reportes: lista a la izquierda, tabla a la derecha ---------- */
@@ -240,3 +245,5 @@ tbody tr:hover { background: #f8fafc; }
 .login-alterno { margin: 4px 0 0; text-align: center; font-size: .85rem; color: #52606d; display: flex; flex-direction: column; gap: 8px; }
 .registro-exito { margin: 0; padding: 10px 12px; border-radius: 8px; background: #ecfdf3; color: #067647; border: 1px solid #abefc6; font-size: .85rem; }
 .registro-exito[hidden] { display: none; }
+
+.login-contrasena input { min-width: 0; }

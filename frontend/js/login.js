@@ -14,6 +14,8 @@ function limpiarErrores() {
   errorCorreo.textContent = '';
   errorContrasena.textContent = '';
   errorGeneral.textContent = '';
+  const aviso = document.getElementById('login-exito');
+  if (aviso) { aviso.hidden = true; aviso.textContent = ''; }
 }
 
 formulario.addEventListener('submit', async (evento) => {
@@ -75,6 +77,7 @@ const campoCorreoRegistro = document.getElementById('registro-correo');
 const campoContrasenaRegistro = document.getElementById('registro-contrasena');
 const campoConfirmarRegistro = document.getElementById('registro-confirmar');
 const mensajeExitoRegistro = document.getElementById('registro-exito');
+const mensajeExitoLogin = document.getElementById('login-exito');
 const erroresRegistro = {
   nombre: document.getElementById('registro-nombre-error'),
   correo: document.getElementById('registro-correo-error'),
@@ -96,6 +99,10 @@ function mostrarVista(vista) {
   subtitulo.textContent = registrando ? 'Crea tu cuenta' : 'Inicia sesión para continuar';
   limpiarErrores();
   limpiarErroresRegistro();
+  [campoContrasenaRegistro, campoConfirmarRegistro].forEach((campo) => {
+    campo.type = 'password';
+    document.getElementById(`${campo.id}-mostrar`).textContent = 'Mostrar';
+  });
   (registrando ? campoNombreRegistro : campoCorreo).focus();
 }
 
@@ -115,8 +122,11 @@ formularioRegistro.addEventListener('submit', async (evento) => {
   if (!nombre) {
     erroresRegistro.nombre.textContent = 'Escribe tu nombre.';
     hayErrores = true;
-  } else if (nombre.length < 2 || nombre.length > 120) {
-    erroresRegistro.nombre.textContent = 'El nombre debe tener entre 2 y 120 caracteres.';
+  } else if (nombre.split(/\s+/).filter((palabra) => palabra.length >= 2).length < 2) {
+    erroresRegistro.nombre.textContent = 'Escribe tu nombre completo (nombre y apellido).';
+    hayErrores = true;
+  } else if (nombre.length > 120) {
+    erroresRegistro.nombre.textContent = 'El nombre no puede superar 120 caracteres.';
     hayErrores = true;
   }
 
@@ -157,10 +167,15 @@ formularioRegistro.addEventListener('submit', async (evento) => {
       metodo: 'POST',
       cuerpo: { name: nombre, email: correo, password: contrasena },
     }));
-    mensajeExitoRegistro.textContent = resultado.message
-      || 'Cuenta creada. Revisa tu correo y confirma el enlace para activarla.';
-    mensajeExitoRegistro.hidden = false;
+    // La cuenta debe confirmarse por correo antes de entrar, así que se vuelve
+    // al inicio de sesión con el correo ya escrito y un aviso de éxito.
     formularioRegistro.reset();
+    mostrarVista('login');
+    campoCorreo.value = correo;
+    mensajeExitoLogin.textContent = resultado.message
+      || 'Cuenta creada. Revisa tu correo y confirma el enlace para activarla.';
+    mensajeExitoLogin.hidden = false;
+    campoContrasena.focus();
   } catch (error) {
     erroresRegistro.general.textContent = error.message || 'No se pudo crear la cuenta. Inténtalo de nuevo.';
   } finally {
@@ -169,7 +184,16 @@ formularioRegistro.addEventListener('submit', async (evento) => {
   }
 });
 
-// Botones para ver u ocultar las contraseñas del registro (no hay uno por campo: se limpian al volver).
+// Botones para mostrar u ocultar las contraseñas del registro.
+[campoContrasenaRegistro, campoConfirmarRegistro].forEach((campo) => {
+  const boton = document.getElementById(`${campo.id}-mostrar`);
+  boton.addEventListener('click', () => {
+    const estaOculta = campo.type === 'password';
+    campo.type = estaOculta ? 'text' : 'password';
+    boton.textContent = estaOculta ? 'Ocultar' : 'Mostrar';
+  });
+});
+
 [campoContrasenaRegistro, campoConfirmarRegistro].forEach((campo) => {
   campo.addEventListener('input', () => {
     campo.closest('.campo-formulario').classList.remove('con-error');
