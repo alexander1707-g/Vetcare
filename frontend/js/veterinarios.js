@@ -1,6 +1,6 @@
 /* =====================================================================
    VetCare - Vista: Veterinarios y Citas
-   Listado con JOIN, búsqueda, paginación, activar/desactivar y diálogo de confirmación.
+   Listado, búsqueda, paginación, activar/desactivar y diálogo de confirmación.
    ===================================================================== */
 
 let vistaDeVeterinariosYaCargada = false;
@@ -26,7 +26,7 @@ async function cambiarEstadoDelVeterinario(identificador, nombreCompleto, debeAc
 
 /* ---------------------------------------------------------------------
    Vista 2: Listado de veterinarios y citas
-   GET /api/veterinarios con JOIN y paginación en el servidor.
+   GET /api/veterinarios con paginación en el servidor.
    --------------------------------------------------------------------- */
 let paginaActual = 1;
 let totalDePaginas = 1;

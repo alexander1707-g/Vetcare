@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VetCare</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
+  <!-- Protección: si no hay sesión, vuelve al login antes de mostrar nada -->
+  <script src="js/sesion.js"></script>
+  <script>if (!obtenerSesion()) window.location.replace('login.html');</script>
 </head>
 <body>
   <div class="disposicion">
     <aside class="barra-lateral">
       <div class="marca">
-        <span class="marca-icono">🐾</span>
-        <div>
-          <strong>VetCare</strong>
-          <small>Esquema <code>vetcare</code></small>
-        </div>
+        <img class="marca-logo" src="img/logo-blanco.png" alt="VetCare">
       </div>
 
       <nav class="navegacion">
@@ -24,6 +24,7 @@
         <button class="elemento-navegacion" data-vista="reportes" type="button">📊 Reportes</button>
       </nav>
 
+      <button id="boton-cerrar-sesion" class="boton boton-cerrar-sesion" type="button">🚪 Cerrar sesión</button>
     </aside>
 
     <main class="contenido">
@@ -32,7 +33,6 @@
         <header class="encabezado-de-vista">
           <div>
             <h1>🐶 Mascotas <code>pets</code></h1>
-            <p class="texto-tenue texto-pequeno">Consume <code>/api/mascotas</code> expuesto en tu backend: listar, crear, editar y eliminar.</p>
           </div>
           <div class="grupo-de-acciones">
             <button id="boton-nueva-mascota" class="boton boton-primario" type="button"
@@ -185,8 +185,7 @@
       <section class="vista" id="vista-veterinarios" hidden>
         <header class="encabezado-de-vista">
           <div>
-            <h1>🩺 Veterinarios y Citas <code>veterinarians · appointments · pets · clients</code></h1>
-            <p class="texto-tenue texto-pequeno">Consume <code>/api/veterinarios</code> expuesto en tu backend: listar, buscar, crear, editar, desactivar y activar.</p>
+            <h1>🩺 Veterinarios y Citas</h1>
           </div>
           <div class="grupo-de-acciones">
             <button id="boton-alternar-formulario-crear" class="boton boton-primario" type="button"
@@ -305,44 +304,79 @@
         <header class="encabezado-de-vista">
           <div>
             <h1>📊 Reportes</h1>
-            <p class="texto-tenue texto-pequeno">Ocho preguntas del negocio respondidas con SQL. Elige un reporte y su resultado aparece al lado.</p>
           </div>
         </header>
         <div class="reportes-disposicion">
-        <!-- Izquierda: lista de reportes -->
-        <div class="reportes-lista">
-          <h2 class="titulo-de-grupo">🐶 Mascotas</h2>
-          <div class="rejilla-de-reportes" id="reportes-mascotas"></div>
-          <h2 class="titulo-de-grupo">🩺 Veterinarios</h2>
-          <div class="rejilla-de-reportes veterinarios" id="reportes-veterinarios"></div>
+          <!-- Izquierda: árbol de informes (solo título + emoji) -->
+          <nav class="reportes-lista tarjeta arbol-de-reportes" aria-label="Informes disponibles">
+            <button type="button" class="arbol-grupo" id="arbol-boton-mascotas"
+                    aria-expanded="false" aria-controls="arbol-panel-mascotas">
+              <span class="flecha-desplegable" aria-hidden="true"></span>
+              <span>🐶 Mascotas</span>
+            </button>
+            <div class="panel-desplegable" id="arbol-panel-mascotas" inert>
+              <div class="panel-contenido">
+                <div class="arbol-hijos" id="reportes-mascotas"></div>
+              </div>
+            </div>
+
+            <button type="button" class="arbol-grupo veterinarios" id="arbol-boton-veterinarios"
+                    aria-expanded="false" aria-controls="arbol-panel-veterinarios">
+              <span class="flecha-desplegable" aria-hidden="true"></span>
+              <span>🩺 Veterinarios</span>
+            </button>
+            <div class="panel-desplegable" id="arbol-panel-veterinarios" inert>
+              <div class="panel-contenido">
+                <div class="arbol-hijos veterinarios" id="reportes-veterinarios"></div>
+              </div>
+            </div>
+          </nav>
+
+          <!-- Derecha: tabla del informe elegido -->
+          <div class="reportes-detalle">
+            <div class="tarjeta reporte-vacio" id="reporte-vacio">
+              <p class="texto-tenue">👈 Elige un informe de la lista para ver su tabla aquí.</p>
+            </div>
+
+            <div class="tarjeta" id="reporte-resultado" hidden>
+              <div class="reporte-encabezado-de-tarjeta">
+                <div>
+                  <h2 id="reporte-titulo"></h2>
+                  <p class="texto-tenue" id="reporte-pregunta"></p>
+                </div>
+                <button id="reporte-alternar-tabla" class="boton boton-secundario boton-pequeno" type="button"
+                        aria-expanded="true" aria-controls="reporte-contenido-tabla">
+                  <span id="reporte-alternar-texto">Ocultar tabla</span>
+                  <span class="flecha-desplegable" aria-hidden="true"></span>
+                </button>
+              </div>
+              <p id="reporte-estado" class="texto-tenue"></p>
+              <div id="reporte-contenido-tabla">
+              <div class="campo-simple reporte-busqueda">
+                <label for="reporte-buscar">Buscar en este reporte</label>
+                <div class="fila-de-busqueda">
+                  <input id="reporte-buscar" type="search" placeholder="Escribe para filtrar las filas…" autocomplete="off">
+                  <button id="reporte-limpiar-busqueda" class="boton boton-fantasma" type="button">Limpiar</button>
+                </div>
+              </div>
+              <p id="reporte-sin-resultados" class="texto-tenue" hidden></p>
+              <div class="envoltorio-de-tabla">
+                <table id="reporte-tabla" hidden><thead id="reporte-encabezado"></thead><tbody id="reporte-cuerpo"></tbody></table>
+              </div>
+              <p id="reporte-contador" class="texto-tenue texto-pequeno" hidden></p>
+              <nav id="reporte-paginacion" class="paginacion" aria-label="Paginación del reporte" hidden>
+                <button id="reporte-primera-pagina" class="boton boton-fantasma" type="button" aria-label="Primera página">« Primera</button>
+                <button id="reporte-pagina-anterior" class="boton boton-fantasma" type="button">‹ Anterior</button>
+                <span id="reporte-informacion-de-pagina" class="texto-tenue" aria-live="polite"></span>
+                <button id="reporte-pagina-siguiente" class="boton boton-fantasma" type="button">Siguiente ›</button>
+                <button id="reporte-ultima-pagina" class="boton boton-fantasma" type="button" aria-label="Última página">Última »</button>
+              </nav>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Derecha: el resultado aparece aquí, sin bajar la página -->
-        <div class="reportes-panel">
-        <div class="tarjeta reporte-vacio" id="reporte-vacio">
-          <span aria-hidden="true">👈</span>
-          <strong>Elige un reporte</strong>
-          <span class="texto-tenue texto-pequeno">Su resultado aparecerá aquí.</span>
-        </div>
-        <div class="tarjeta" id="reporte-resultado" hidden>
-          <h2 id="reporte-titulo"></h2>
-          <p class="texto-tenue" id="reporte-pregunta"></p>
-          <p id="reporte-estado" class="texto-tenue"></p>
-          <div class="envoltorio-de-tabla">
-            <table id="reporte-tabla" hidden><thead id="reporte-encabezado"></thead><tbody id="reporte-cuerpo"></tbody></table>
-          </div>
-          <p id="reporte-contador" class="texto-tenue texto-pequeno" hidden></p>
-          <nav id="reporte-paginacion" class="paginacion" aria-label="Paginación del reporte" hidden>
-            <button id="reporte-primera-pagina" class="boton boton-fantasma" type="button" aria-label="Primera página">« Primera</button>
-            <button id="reporte-pagina-anterior" class="boton boton-fantasma" type="button">‹ Anterior</button>
-            <span id="reporte-informacion-de-pagina" class="texto-tenue" aria-live="polite"></span>
-            <button id="reporte-pagina-siguiente" class="boton boton-fantasma" type="button">Siguiente ›</button>
-            <button id="reporte-ultima-pagina" class="boton boton-fantasma" type="button" aria-label="Última página">Última »</button>
-          </nav>
-        </div>
-        </div>
-        </div>
-        <!-- Control flotante: cantidad de filas por página del reporte -->
+        <!-- ---------- Control flotante: cantidad de filas por página ---------- -->
         <div class="control-flotante-de-filas" id="reporte-control-de-filas" hidden>
           <label for="reporte-limite">Mostrar</label>
           <select id="reporte-limite" aria-label="Filas por página del reporte">
