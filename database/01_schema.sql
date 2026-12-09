@@ -132,17 +132,10 @@ CREATE TABLE vetcare.users (
     role          VARCHAR(30)  NOT NULL DEFAULT 'user'
                   CHECK (role IN ('user', 'admin')),
     is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
-    email_verified BOOLEAN     NOT NULL DEFAULT FALSE,
-    email_verification_token_hash CHAR(64),
-    email_verification_expires_at TIMESTAMPTZ,
     token_version INTEGER      NOT NULL DEFAULT 0,
     created_at    TIMESTAMP    NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMP    NOT NULL DEFAULT NOW()
 );
-
-CREATE INDEX idx_users_email_verification_token
-    ON vetcare.users (email_verification_token_hash)
-    WHERE email_verification_token_hash IS NOT NULL;
 
 -- ---------------------------------------------------------------------
 --  MÓDULO: VACUNACIÓN
