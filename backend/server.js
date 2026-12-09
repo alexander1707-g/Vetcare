@@ -12,6 +12,7 @@ import authRoutes from './routes/auth.routes.js';
 import { autenticarToken } from './middleware/auth.middleware.js';
 import { autorizarRol } from './middleware/roles.middleware.js';
 import { crearAdministradorSiNoExiste } from './models/auth.model.js';
+import { validarLongitudContrasena } from './validators/contrasena.validator.js';
 
 const app = express();
 
@@ -80,14 +81,13 @@ if (!config.auth.jwtSecret) {
 }
 if (!config.auth.adminEmail || !config.auth.adminPassword) {
   console.warn('⚠️ Faltan ADMIN_EMAIL o ADMIN_PASSWORD; no se sincronizará una cuenta administradora.');
-} else if (config.auth.adminPassword.length < 12) {
-  console.warn('⚠️ ADMIN_PASSWORD debe tener al menos 12 caracteres.');
+} else if (validarLongitudContrasena(config.auth.adminPassword)) {
+  console.warn('⚠️ ADMIN_PASSWORD debe tener entre 8 y 20 caracteres.');
 }
 
 if (
   config.auth.adminEmail &&
-  config.auth.adminPassword &&
-  config.auth.adminPassword.length >= 12
+  !validarLongitudContrasena(config.auth.adminPassword)
 ) {
   crearAdministradorSiNoExiste({
     email: config.auth.adminEmail,

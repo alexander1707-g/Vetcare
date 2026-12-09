@@ -61,7 +61,7 @@
       <div class="campo-formulario">
         <label for="registro-contrasena">Contraseña <span class="requerido" aria-hidden="true">*</span></label>
         <div class="login-contrasena">
-          <input id="registro-contrasena" type="password" required aria-required="true" placeholder="Mínimo 12 caracteres" autocomplete="new-password">
+          <input id="registro-contrasena" type="password" minlength="8" maxlength="20" required aria-required="true" placeholder="Entre 8 y 20 caracteres" autocomplete="new-password">
           <button id="registro-contrasena-mostrar" class="boton boton-fantasma boton-pequeno" type="button" aria-controls="registro-contrasena">Mostrar</button>
         </div>
         <p class="campo-error" id="registro-contrasena-error" role="alert"></p>
@@ -70,7 +70,7 @@
       <div class="campo-formulario">
         <label for="registro-confirmar">Confirmar contraseña <span class="requerido" aria-hidden="true">*</span></label>
         <div class="login-contrasena">
-          <input id="registro-confirmar" type="password" required aria-required="true" placeholder="Repite tu contraseña" autocomplete="new-password">
+          <input id="registro-confirmar" type="password" maxlength="20" required aria-required="true" placeholder="Repite tu contraseña" autocomplete="new-password">
           <button id="registro-confirmar-mostrar" class="boton boton-fantasma boton-pequeno" type="button" aria-controls="registro-confirmar">Mostrar</button>
         </div>
         <p class="campo-error" id="registro-confirmar-error" role="alert"></p>

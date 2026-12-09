@@ -141,11 +141,8 @@ formularioRegistro.addEventListener('submit', async (evento) => {
   if (!contrasena) {
     erroresRegistro.contrasena.textContent = 'Escribe una contraseña.';
     hayErrores = true;
-  } else if (contrasena.length < 12) {
-    erroresRegistro.contrasena.textContent = 'La contraseña debe tener al menos 12 caracteres.';
-    hayErrores = true;
-  } else if (new TextEncoder().encode(contrasena).length > 72) {
-    erroresRegistro.contrasena.textContent = 'La contraseña no puede superar 72 bytes.';
+  } else if (contrasena.length < 8 || contrasena.length > 20) {
+    erroresRegistro.contrasena.textContent = 'La contraseña debe tener entre 8 y 20 caracteres.';
     hayErrores = true;
   }
 

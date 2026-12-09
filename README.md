@@ -45,7 +45,7 @@ Entre los problemas que busca atender se encuentran:
 
 **Objetivo:** construir una aplicación que centralice la información en una base de datos relacional, la exponga mediante una API REST y permita consultar y gestionar los datos desde una interfaz web. Las consultas se desarrollan directamente en SQL, sin utilizar un ORM.
 
-**Alcance del equipo:** el proyecto utiliza una base de datos común de 16 tablas. El trabajo se distribuye entre dos integrantes de backend y dos de frontend. Cada integrante de backend desarrolla su módulo y sus respectivos reportes, mientras que el equipo de frontend trabaja en la interfaz y su integración con la API.
+**Alcance del equipo:** el esquema principal contiene 16 tablas de negocio. La migración de autenticación añade la tabla `users`, para un total de 17 tablas después de aplicarla. El trabajo se distribuye entre dos integrantes de backend y dos de frontend. Cada integrante de backend desarrolla su módulo y sus respectivos reportes, mientras que el equipo de frontend trabaja en la interfaz y su integración con la API.
 
 ---
 
@@ -103,7 +103,7 @@ El sistema se organiza en tres capas. El frontend se comunica con el backend med
 
 ## 5. Base de datos
 
-La base de datos se llama `vetcare` y utiliza el esquema `vetcare`. Contiene 16 tablas organizadas en cuatro módulos:
+La base de datos se llama `vetcare` y utiliza el esquema `vetcare`. El esquema principal contiene 16 tablas de negocio organizadas en cuatro módulos:
 
 | Módulo | Tablas | Datos de prueba |
 | --- | --- | --- |
@@ -111,6 +111,8 @@ La base de datos se llama `vetcare` y utiliza el esquema `vetcare`. Contiene 16 
 | Veterinarios y citas | `specialties`, `veterinarians`, `appointments`, `services`, `appointment_services` | 10 veterinarios, 180 citas |
 | Vacunación | `vaccines`, `vaccinations` | 8 vacunas, 121 aplicaciones |
 | Tienda | `categories`, `suppliers`, `products`, `sales`, `sale_items` | 42 productos, 110 ventas |
+
+La migración `04_auth.sql` agrega `users`, que almacena las cuentas y sus datos de autenticación. Con esta migración aplicada, la base contiene 17 tablas. El correo se hace único sin distinguir mayúsculas y minúsculas; si ya existe una tabla `users` con correos duplicados de esta forma, hay que resolverlos antes de crear el índice.
 
 Las tablas utilizan llaves primarias y foráneas, restricciones `NOT NULL`, `UNIQUE` y `CHECK`, además de valores por defecto.
 
@@ -132,15 +134,16 @@ Las tablas utilizan llaves primarias y foráneas, restricciones `NOT NULL`, `UNI
 | `01_schema.sql` | Crea el esquema y las 16 tablas |
 | `02_seed.sql` | Inserta los datos de prueba |
 | `03_permissions.sql` | Asigna los permisos del usuario de aplicación |
+| `04_auth.sql` | Crea o actualiza `users`, agrega el control de sesión e impone permisos de autenticación |
 
-**Precaución:** `00_database_roles.sql` y `01_schema.sql` contienen instrucciones que eliminan y vuelven a crear objetos de la base de datos. Deben ejecutarse únicamente en una base nueva o desechable. No deben ejecutarse en una base cuyos datos se quieran conservar.
+**Precaución:** `00_database_roles.sql` y `01_schema.sql` contienen instrucciones que eliminan y vuelven a crear objetos de la base de datos. Deben ejecutarse únicamente en una base nueva o desechable. No deben ejecutarse en una base cuyos datos se quieran conservar. `04_auth.sql` no elimina tablas, pero debe revisarse y respaldarse antes de aplicarlo a una base existente.
 
 ### Usuarios de la base de datos
 
 | Usuario | Permisos | Uso |
 | --- | --- | --- |
 | `vetcare_admin` | Administración de la base, esquema y tablas | Configuración y ejecución de scripts |
-| `vetcare_app` | Permisos de consulta y modificación de datos | Conexión utilizada por el backend |
+| `vetcare_app` | Puede consultar, insertar y modificar datos; no puede actualizar la columna `role` ni ejecutar `TRUNCATE` en `users` | Conexión utilizada por el backend; la API asigna `user` en el registro público |
 
 ---
 
@@ -149,6 +152,10 @@ Las tablas utilizan llaves primarias y foráneas, restricciones `NOT NULL`, `UNI
 - **Consultas parametrizadas:** las consultas SQL utilizan parámetros como `$1`, `$2` y `$3`, evitando concatenar directamente los valores recibidos.
 - **Principio de mínimo privilegio:** el backend utiliza el usuario `vetcare_app`, que no necesita permisos para crear o eliminar tablas.
 - **Credenciales protegidas:** las cadenas de conexión se almacenan en archivos de entorno que no deben subirse al repositorio.
+- **Autenticación y roles del backend:** las contraseñas se guardan con bcrypt; el backend valida el JWT, el estado, el rol y `token_version` desde la base de datos en cada ruta protegida. El registro público asigna `user`; solo un administrador autenticado puede crear administradores.
+- **Correo de cuenta:** el registro y los cambios de correo no requieren SMTP ni confirmación por email.
+- **Sesiones:** cerrar sesión, cambiar la contraseña o desactivar la cuenta invalida los tokens anteriores. El login no incrementa `token_version`, por lo que un segundo inicio de sesión no invalida por sí solo la sesión previa.
+- **Integración de autenticación en el frontend:** el login consulta `/api/auth/login`, guarda el JWT y los datos básicos del usuario, y las peticiones de API adjuntan el token. Antes de mostrar el panel, la página comprueba `/api/auth/me`; únicamente el rol `admin` puede entrar al panel clínico. La autorización definitiva permanece en el backend.
 - **Arquitectura por capas:** las rutas, controladores, modelos y consultas se encuentran separados para facilitar el mantenimiento.
 - **Manejo de errores:** los errores de restricciones de PostgreSQL se traducen a mensajes comprensibles sin exponer detalles internos de la base de datos.
 - **CORS configurable:** los orígenes autorizados pueden controlarse mediante la variable `CORS_ORIGIN`.
@@ -163,12 +170,12 @@ Las tablas utilizan llaves primarias y foráneas, restricciones `NOT NULL`, `UNI
 - Una base de datos PostgreSQL configurada en Neon.
 - Python 3, opcional, para servir el frontend localmente.
 
-### 7.1 Preparar la base de datos en Neon
+### 7.1 Preparar la base de datos
 
-1. Crear un proyecto en Neon.
-2. Configurar la base de datos y los usuarios utilizando los scripts de la carpeta `database/`.
-3. Ejecutar los scripts correspondientes en el orden indicado, teniendo en cuenta la advertencia sobre los scripts destructivos.
-4. Verificar que las tablas y los datos de prueba se hayan creado correctamente.
+1. Para las primeras pruebas, usar una base local o de pruebas vacía.
+2. Si se parte de cero, configurar la base y ejecutar los scripts `00`–`03` en orden, teniendo en cuenta la advertencia sobre los scripts destructivos.
+3. En una base existente, no ejecutar `00_database_roles.sql` ni `01_schema.sql`; revisar y aplicar solo la migración necesaria. Para autenticación, revisar `04_auth.sql` y ejecutarla con un rol autorizado para asumir `vetcare_admin`.
+4. Verificar las tablas, los permisos y los datos antes de apuntar el backend a una base de producción, como Neon.
 
 ### 7.2 Configurar el backend
 
@@ -185,7 +192,24 @@ Configurar `backend/.env.local` con los datos de conexión:
 ```env
 DATABASE_URL=postgresql://vetcare_app:CONTRASEÑA@HOST/vetcare?sslmode=require
 PORT=3000
+JWT_SECRET=una-clave-aleatoria-de-al-menos-32-caracteres
+JWT_EXPIRES_IN=8h
+ADMIN_EMAIL=correo-del-administrador
+ADMIN_PASSWORD=una-contrasena-temporal-segura
 ```
+
+Antes de arrancar la aplicación con una base ya creada, ejecutar
+`database/04_auth.sql` conectado con un rol autorizado para asumir `vetcare_admin`.
+El backend crea el administrador inicial solo si esa cuenta no existe; su contraseña
+se guarda mediante bcrypt. No usar `vetcare_admin` como usuario de conexión del backend.
+
+Los registros públicos reciben siempre el rol `user`. Esos usuarios solo pueden
+gestionar su propio perfil; el panel clínico y la gestión de cuentas requieren `admin`.
+Un administrador autenticado puede crear otros administradores y activar o desactivar
+cuentas. Ninguna ruta de perfil permite modificar el rol. El registro y el inicio de
+sesión no requieren verificación de correo ni configuración SMTP. En bases existentes,
+las columnas antiguas de verificación, si las hay, se conservan pero ya no se utilizan.
+El bootstrap no reemplaza los datos de una cuenta que ya exista.
 
 Variables de entorno:
 
@@ -193,8 +217,12 @@ Variables de entorno:
 | --- | --- | --- |
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL con el usuario `vetcare_app` | Sí |
 | `PORT` | Puerto del servidor. Por defecto, `3000` | No |
-| `CORS_ORIGIN` | Origen autorizado para consumir la API | No |
+| `CORS_ORIGIN` | Orígenes autorizados, separados por comas. Si no se define, el backend acepta cualquier origen; configurar explícitamente en producción | Recomendado en producción |
 | `DB_SSL` | Permite configurar el uso de SSL | No |
+| `JWT_SECRET` | Secreto JWT aleatorio de al menos 32 caracteres | Sí para iniciar sesión |
+| `JWT_EXPIRES_IN` | Vigencia del token, por ejemplo `8h` | No |
+| `ADMIN_EMAIL` | Correo para crear el administrador inicial | Para bootstrap |
+| `ADMIN_PASSWORD` | Contraseña temporal para el administrador inicial (entre 8 y 20 caracteres) | Para bootstrap |
 
 El backend carga primero `.env.local` y después `.env`. Estos archivos no deben subirse a GitHub.
 
@@ -228,7 +256,12 @@ Abrir en el navegador:
 http://127.0.0.1:5500
 ```
 
-La URL del backend se define con la variable de entorno `API_URL` (en Vercel o en `frontend/.env.local`). El script `frontend/scripts/generar-env.js` la vuelca en `frontend/js/env.js` durante el build y `frontend/js/config.js` la lee.
+En local, `frontend/js/config.js` usa `http://localhost:3000` como respaldo. Para generar
+el archivo de configuración del frontend, definir `API_URL` en `frontend/.env.local`
+(basado en `frontend/.env.example`) y ejecutar `npm run build` desde `frontend`. El
+build de Vercel también requiere esa variable. Esto configura la URL de la API, pero no
+demuestra por sí solo que la autenticación funcione: el backend debe estar disponible
+y la sesión debe validarse contra la base de datos configurada.
 
 ---
 
@@ -240,46 +273,77 @@ Vetcare-main/
 │   ├── server.js
 │   ├── db.js
 │   ├── package.json
+│   ├── package-lock.json
 │   ├── .env.example
+│   ├── config.js
+│   ├── middleware/
+│   │   ├── auth.middleware.js
+│   │   └── roles.middleware.js
 │   ├── routes/
 │   │   ├── index.js
+│   │   ├── auth.routes.js
+│   │   ├── mascotas.routes.js
+│   │   ├── mascotas.reportes.routes.js
 │   │   ├── veterinarians.routes.js
 │   │   ├── veterinarians.reportes.routes.js
-│   │   └── mascotas.reportes.routes.js
+│   │   └── ...
 │   ├── controllers/
+│   │   ├── auth.controller.js
+│   │   ├── mascotas.controller.js
+│   │   ├── mascotas.reportes.controller.js
 │   │   ├── veterinarians.controller.js
-│   │   ├── veterinarians.reportes.controller.js
-│   │   └── mascotas.reportes.controller.js
+│   │   └── veterinarians.reportes.controller.js
 │   ├── models/
+│   │   ├── auth.model.js
+│   │   ├── mascotas.model.js
+│   │   ├── mascotas.reportes.model.js
 │   │   ├── veterinarians.model.js
 │   │   ├── veterinarians.reportes.model.js
-│   │   └── mascotas.reportes.model.js
+│   │   └── ...
 │   ├── queries/
+│   │   ├── mascotas.queries.js
+│   │   ├── mascotas.reportes.queries.js
 │   │   ├── veterinarians.queries.js
 │   │   ├── veterinarians.reportes.queries.js
-│   │   └── mascotas.reportes.queries.js
-│   └── utils/
-│       ├── manejarRespuesta.js
-│       ├── erroresBD.js
-│       └── validarVeterinario.js
+│   ├── test/
+│   │   ├── contrasena.validator.test.js
+│   │   └── roles.middleware.test.js
+│   ├── utils/
+│   │   ├── manejarRespuesta.js
+│   │   ├── erroresBD.js
+│   │   └── validarVeterinario.js
+│   └── validators/
+│       ├── contrasena.validator.js
+│       └── mascotas.validator.js
 ├── database/
 │   ├── 00_database_roles.sql
 │   ├── 01_schema.sql
 │   ├── 02_seed.sql
-│   └── 03_permissions.sql
+│   ├── 03_permissions.sql
+│   └── 04_auth.sql
 ├── frontend/
 │   ├── index.html
+│   ├── login.html
+│   ├── .env.example
+│   ├── package.json
 │   ├── styles.css
-│   └── js/
-│       ├── config.js                  # URL base de la API (local / Render)
-│       ├── utilidades.js              # DOM, texto seguro, notificaciones, paneles
-│       ├── api.js                     # Peticiones fetch reutilizables
-│       ├── diagnostico.js             # Vista Diagnóstico y Conexión
-│       ├── especialidades.js          # Desplegable de especialidades
-│       ├── formulario-veterinarios.js # Formularios crear y editar
-│       ├── veterinarios.js            # Listado, búsqueda, paginación y estado
-│       ├── reportes.js                # Vista de reportes
-│       └── main.js                    # Navegación e inicialización
+│   ├── img/
+│   ├── js/
+│   │   ├── api.js
+│   │   ├── config.js
+│   │   ├── diagnostico.js
+│   │   ├── especialidades.js
+│   │   ├── formulario-veterinarios.js
+│   │   ├── login.js
+│   │   ├── main.js
+│   │   ├── mascotas.js
+│   │   ├── proteger-app.js
+│   │   ├── reportes.js
+│   │   ├── sesion.js
+│   │   ├── utilidades.js
+│   │   └── veterinarios.js
+│   └── scripts/
+│       └── generar-env.js
 ├── sql/
 │   ├── crud.sql
 │   └── reportes.sql
@@ -317,6 +381,31 @@ Los errores utilizan una estructura como:
 | `GET` | `/` | Comprueba que la API está activa |
 | `GET` | `/api/health` | Comprueba el estado de la conexión con la base de datos |
 
+### Autenticación
+
+Las rutas de registro y login son públicas. Las rutas de perfil requieren
+`Authorization: Bearer <token>`; las rutas administrativas requieren además el rol
+`admin`. El backend también protege con autenticación y rol `admin` los módulos clínicos
+y sus reportes. El frontend adjunta el token en las peticiones protegidas y valida la
+sesión con `/api/auth/me` antes de mostrar el panel.
+
+| Método | Ruta | Acceso y descripción |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Público; registra una cuenta `user` |
+| `POST` | `/api/auth/login` | Público; devuelve JWT si las credenciales son correctas |
+| `GET` | `/api/auth/me` | Autenticado; devuelve la cuenta asociada al JWT |
+| `PATCH` | `/api/auth/account` | Autenticado; actualiza nombre, correo o contraseña, no el rol |
+| `POST` | `/api/auth/logout` | Autenticado; invalida los tokens vigentes de la cuenta |
+| `GET` | `/api/auth/admin/users` | Solo `admin`; lista cuentas |
+| `POST` | `/api/auth/admin/users` | Solo `admin`; crea otra cuenta `admin` |
+| `PATCH` | `/api/auth/admin/users/:id/active` | Solo `admin`; activa o desactiva una cuenta |
+
+El correo se normaliza a minúsculas y la base de datos impone unicidad sin distinguir
+mayúsculas. Las contraseñas de las cuentas creadas desde el registro deben tener entre
+8 y 20 caracteres y se almacenan con bcrypt.
+El registro no requiere confirmación por correo; las cuentas activas pueden iniciar
+sesión de inmediato.
+
 ### Veterinarios
 
 | Método | Ruta | Descripción |
@@ -337,7 +426,9 @@ El listado acepta parámetros de búsqueda, filtros y paginación:
 - `limite`: cantidad de resultados por página.
 - `pagina`: número de página.
 
-**Importante:** el listado actual devuelve filas relacionadas con las citas, por lo que un mismo veterinario puede aparecer en varias filas. También contempla veterinarios que no tienen citas.
+**Importante:** Estas rutas requieren JWT y rol `admin`. El listado actual devuelve filas relacionadas
+con las citas, por lo que un mismo veterinario puede aparecer en varias filas. También
+contempla veterinarios que no tienen citas.
 
 ### Reportes
 
@@ -453,19 +544,21 @@ Las consultas de los reportes se encuentran documentadas en `sql/reportes.sql`.
 
 El frontend es una interfaz web estática desarrollada con HTML, CSS y JavaScript. Se comunica con el backend mediante solicitudes `fetch()`.
 
-Actualmente, para el módulo de veterinarios, la interfaz permite consultar información en modo de solo lectura.
+La interfaz contiene vistas de mascotas (CRUD), veterinarios (edición, activación y
+desactivación) y reportes. El login se conecta al backend y las peticiones adjuntan el JWT:
 
 | Funcionalidad | Estado actual |
 | --- | --- |
-| Diagnóstico y conexión | Disponible según la configuración del frontend |
-| Listado de veterinarios y citas | Disponible |
-| Búsqueda | Disponible |
-| Filtros | Disponibles |
-| Paginación | Disponible |
-| Formularios del CRUD de veterinarios | No incluidos actualmente |
-| Páginas de reportes de veterinarios | No incluidas actualmente |
+| Login de `frontend/login.html` | Envía las credenciales a `POST /api/auth/login` y guarda token y usuario en `localStorage` |
+| Protección de `index.html` | Valida la sesión con `GET /api/auth/me` antes de mostrar el panel y limita el acceso a `admin` |
+| Peticiones a la API | Adjuntan `Authorization: Bearer <token>`; un `401` elimina la sesión y redirige al login |
+| Cierre de sesión | Solicita `POST /api/auth/logout`, elimina la sesión local y vuelve al login |
+| Módulos de mascotas, veterinarios y reportes | Envían el JWT; el backend mantiene la autorización por rol |
 
-La URL del backend se configura con la variable de entorno `API_URL`: en Vercel (Settings > Environment Variables, valor `https://vetcare-k3uk.onrender.com`, sin barra final) y en local mediante `frontend/.env.local` (ver `frontend/.env.example`). En Vercel usa Root Directory `frontend`, Build Command `npm run build` y Output Directory `.`.
+La URL de la API se obtiene de `API_URL`, que `frontend/scripts/generar-env.js`
+escribe en `frontend/js/env.js`. El token se almacena en `localStorage`; el backend vuelve
+a validar su firma, vigencia, estado de cuenta y rol para cada ruta protegida. No incluir
+secretos de servidor en el código del frontend.
 
 ---
 
@@ -475,9 +568,13 @@ La URL del backend se configura con la variable de entorno `API_URL`: en Vercel 
 | --- | --- | --- |
 | Base de datos | Neon | PostgreSQL, base `vetcare`, esquema `vetcare` y usuario `vetcare_app` |
 | Backend | Render | Directorio raíz `backend`, comando `npm start` |
-| Frontend | Vercel | Directorio `frontend` |
+| Frontend | Vercel | Directorio `frontend`, build `npm run build`, salida `.` y variable `API_URL` |
 
-En Render se debe configurar la variable `DATABASE_URL` con la cadena de conexión correspondiente a Neon.
+La integración de autenticación JWT está implementada en el frontend. El inicio de sesión consulta `/api/auth/login`, almacena el token de sesión y lo adjunta en las peticiones protegidas mediante `Authorization: Bearer`. Antes de mostrar el panel, se valida la sesión con `/api/auth/me`. La integración está implementada localmente y requiere pruebas contra el backend y la base de datos desplegados.
+
+En Render se deben configurar `DATABASE_URL` y `JWT_SECRET`; `ADMIN_EMAIL` y
+`ADMIN_PASSWORD` se requieren solo para crear el administrador inicial. No se requiere
+configurar SMTP para el registro, el inicio de sesión ni la gestión de cuentas.
 
 También se recomienda definir `CORS_ORIGIN` con el origen del frontend para controlar qué sitios pueden consumir la API.
 
@@ -489,8 +586,8 @@ Los cambios realizados en el código local deben publicarse en el repositorio y 
 
 | Requisito | Estado |
 | --- | --- |
-| Base de datos PostgreSQL en Neon | Configurada |
-| Esquema de 16 tablas y datos de prueba | Implementado |
+| Esquema de 16 tablas de negocio y datos de prueba | Implementado |
+| Migración de autenticación (`users`) | Implementada en `database/04_auth.sql`; no ejecutada como parte de esta revisión |
 | Servidor Express conectado a PostgreSQL | Implementado |
 | Listado de veterinarios | Implementado |
 | Búsqueda, filtros y paginación | Implementados |
@@ -500,12 +597,18 @@ Los cambios realizados en el código local deben publicarse en el repositorio y 
 | Desactivación y reactivación de veterinarios | Implementadas |
 | Validación de datos y manejo de errores | Implementados |
 | Cuatro reportes de veterinarios | Implementados |
-| Cuatro reportes de mascotas | Documentados en el módulo correspondiente |
+| Cuatro reportes de mascotas | Implementados en el backend |
 | Consultas SQL de referencia | Disponibles en `sql/` |
-| Frontend de veterinarios | Consulta de solo lectura |
-| Formularios CRUD de veterinarios en frontend | No incluidos actualmente |
-| Páginas de reportes de veterinarios en frontend | No incluidas actualmente |
-| Publicación de los últimos cambios locales en Render | Pendiente de actualización |
+| Login conectado al backend | Implementado localmente |
+| Almacenamiento y envío del JWT | Implementado localmente |
+| Validación de sesión mediante `/api/auth/me` | Implementada localmente |
+| Protección de rutas por autenticación y roles | Implementada en el backend |
+| Cierre de sesión y revocación de tokens | Implementados localmente |
+| Registro sin verificación de correo | Implementado localmente; requiere pruebas |
+| Gestión administrativa de usuarios | Implementada en el backend; requiere pruebas |
+| Conexión con Neon y despliegue de autenticación | Pendiente de verificación |
+| Interfaz de mascotas, veterinarios y reportes | Implementada; las peticiones incluyen JWT y el backend exige el rol autorizado |
+| Publicación de los últimos cambios locales en Render | No comprobada; la documentación de rutas locales no confirma su despliegue |
 
 ---
 
@@ -516,7 +619,7 @@ Los cambios realizados en el código local deben publicarse en el repositorio y 
 | `Missing script: "dev"` | El comando se ejecutó fuera de `backend`. Entrar primero en esa carpeta. |
 | Falta la variable `DATABASE_URL` | Revisar que exista `backend/.env.local` y que contenga la variable correctamente configurada. |
 | Error de conexión con PostgreSQL | Verificar el host, la contraseña, la base de datos y el usuario de conexión. |
-| El frontend no carga datos | Comprobar que el backend esté activo y que la variable `API_URL` esté definida en Vercel (y redesplegar). |
+| El frontend no carga datos | Comprobar `API_URL`, que el backend esté activo y que exista una sesión válida. Revisar las respuestas 401 (sesión inválida o expirada) y 403 (permisos insuficientes). |
 | Error de CORS | Configurar `CORS_ORIGIN` con el origen exacto del frontend. |
 | La primera petición a Render tarda | El servicio gratuito puede entrar en reposo. Esperar a que termine el arranque. |
 | Una ruta funciona localmente, pero devuelve 404 en Render | Comprobar que los últimos cambios se hayan enviado al repositorio y que Render haya completado el despliegue. |
@@ -526,38 +629,94 @@ Los cambios realizados en el código local deben publicarse en el repositorio y 
 
 ## 16. Capturas de pantalla
 
-### VetCare project in Neon
+### Proyecto VetCare en Neon
 
-![VetCare project created in Neon](image.png)
+![Vista del proyecto VetCare creado en Neon](image.png)
 
-### Veterinarians table with sample data in Neon
+### Tabla de veterinarios con datos de prueba en Neon
 
-![Veterinarians table in the vetcare schema](image-1.png)
+![Tabla de veterinarios del esquema vetcare en Neon](image-1.png)
 
-### VetCare GitHub repository
+### Repositorio de VetCare en GitHub
 
-![VetCare GitHub repository](image-2.png)
+![Página del repositorio de VetCare en GitHub](image-2.png)
 
-### Earlier Express server configuration
+### Configuración inicial del servidor Express
 
-![Express server setup and backend route mounting](image-3.png)
+![Configuración de Express y montaje de rutas del backend](image-3.png)
 
-### Initial veterinarian GET route
+### Primera ruta GET de veterinarios
 
-![Initial version of the veterinarian GET route](image-4.png)
+![Versión inicial de la ruta GET de veterinarios](image-4.png)
 
-### Commit adding descriptive aliases and pagination
+### Commit de alias descriptivos y paginación
 
-![Commit changes for veterinarian aliases and pagination](image-5.png)
+![Cambios del commit para agregar alias descriptivos y paginación](image-5.png)
 
-### Frontend branch merge into main
+### Integración de la rama frontend en main
 
-![Commit merging the frontend branch into main](image-6.png)
+![Commit que integra la rama frontend en main](image-6.png)
 
-### Implement veterinarian CRUD operations
+### Operaciones CRUD de veterinarios
 
-![Implement veterinarian CRUD operations](image-7.png)
+![Commit de implementación de operaciones CRUD para veterinarios](image-7.png)
 
-### Add veterinarian reports and SQL queries
+### Reportes de veterinarios y consultas SQL
 
-![Add veterinarian reports and SQL queries](image-8.png)
+![Commit que agrega reportes de veterinarios y consultas SQL](image-8.png)
+
+### Reunión de equipo en Microsoft Teams
+
+![Reunión remota de integrantes del proyecto en Microsoft Teams](image-9.png)
+
+### Historial de commits del repositorio
+
+![Historial de cambios de VetCare en GitHub](image-11.png)
+
+### Panel de reportes de VetCare
+
+![Panel con reportes de mascotas y veterinarios](image-12.png)
+
+### Reunión de seguimiento del proyecto
+
+![Integrantes del equipo durante una reunión en Microsoft Teams](image-13.png)
+
+### Cambios del módulo de mascotas
+
+![Historial de GitHub con cambios de CRUD y configuración del módulo de mascotas](image-14.png)
+
+### Cambios recientes del frontend y la API
+
+![Commits relacionados con reportes, mascotas y configuración de la API](image-23.png)
+
+### Reemplazo del diagnóstico por la vista CRUD de mascotas
+
+![Historial de commits sobre el módulo de mascotas y la URL del backend](image-15.png)
+
+### Reunión de trabajo
+
+![Integrantes reunidos en Microsoft Teams](image-16.png)
+
+### Actualizaciones de reportes
+
+![Commit que actualiza los reportes y su panel lateral](image-17.png)
+
+### Sesión de trabajo del equipo
+
+![Participantes en una reunión de Microsoft Teams](image-18.png)
+
+### Revisión del backend y la base de datos
+
+![Pantalla compartida con archivos del backend y una consulta SQL de permisos](image-19.png)
+
+### Cambios en el formulario de registro
+
+![Commit para agregar el botón de registro y marcar los campos obligatorios](image-20.png)
+
+### Controles de contraseña en el registro
+
+![Historial de commits sobre mostrar y ocultar la contraseña durante el registro](image-21.png)
+
+### Eliminación de la verificación de correo
+
+![Commit histórico que elimina la verificación de correo de la autenticación](image-22.png)

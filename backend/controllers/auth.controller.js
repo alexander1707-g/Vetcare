@@ -9,9 +9,10 @@ import {
   revocarSesiones,
   verificarPassword,
 } from '../models/auth.model.js';
+import { validarLongitudContrasena } from '../validators/contrasena.validator.js';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LONGITUD_MAX_PASSWORD = 72;
+const LONGITUD_MAX_BYTES_PASSWORD = 72;
 
 const validarCuenta = ({ name, email, password }, requierePassword = true) => {
   if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120) {
@@ -20,10 +21,11 @@ const validarCuenta = ({ name, email, password }, requierePassword = true) => {
   if (typeof email !== 'string' || email.trim().length > 180 || !EMAIL_VALIDO.test(email.trim())) {
     return 'Ingresa un correo válido de hasta 180 caracteres';
   }
-  if (requierePassword && (typeof password !== 'string' || password.length < 12)) {
-    return 'La contraseña debe tener al menos 12 caracteres';
+  if (requierePassword) {
+    const errorContrasena = validarLongitudContrasena(password);
+    if (errorContrasena) return errorContrasena;
   }
-  if (typeof password === 'string' && password && Buffer.byteLength(password, 'utf8') > LONGITUD_MAX_PASSWORD) {
+  if (typeof password === 'string' && password && Buffer.byteLength(password, 'utf8') > LONGITUD_MAX_BYTES_PASSWORD) {
     return 'La contraseña no puede superar 72 bytes';
   }
   return null;
