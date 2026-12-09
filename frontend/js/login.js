@@ -1,20 +1,4 @@
-/* =====================================================================
-   VetCare - Pantalla de login
-   Valida correo y contraseña y, si son correctos, abre index.html.
-
-   IMPORTANTE: el backend aún no tiene autenticación, así que las
-   credenciales se comprueban aquí en el navegador (solo sirve para
-   desarrollo). Cuando exista un endpoint de login, reemplaza el
-   cuerpo de la función `validarCredenciales` por una petición a la API.
-   ===================================================================== */
-
-// Usuario de prueba. Cámbialo por el tuyo.
-const USUARIOS_PERMITIDOS = [
-  { correo: 'admin@vetcare.com', contrasena: 'vetcare123' },
-];
-
-// Si ya hay sesión, no hace falta volver a iniciar.
-if (obtenerSesion()) {
+if (haySesion()) {
   window.location.href = 'index.html';
 }
 
@@ -26,19 +10,13 @@ const errorContrasena = document.getElementById('login-contrasena-error');
 const errorGeneral = document.getElementById('login-error-general');
 const botonMostrar = document.getElementById('login-mostrar-contrasena');
 
-function validarCredenciales(correo, contrasena) {
-  return USUARIOS_PERMITIDOS.some(
-    (usuario) => usuario.correo === correo && usuario.contrasena === contrasena
-  );
-}
-
 function limpiarErrores() {
   errorCorreo.textContent = '';
   errorContrasena.textContent = '';
   errorGeneral.textContent = '';
 }
 
-formulario.addEventListener('submit', (evento) => {
+formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault();
   limpiarErrores();
 
@@ -61,13 +39,22 @@ formulario.addEventListener('submit', (evento) => {
 
   if (hayErrores) return;
 
-  if (validarCredenciales(correo, contrasena)) {
-    guardarSesion(correo);
-    window.location.href = 'index.html';
-  } else {
-    errorGeneral.textContent = 'Correo o contraseña incorrectos.';
-    campoContrasena.value = '';
+  const botonIngresar = formulario.querySelector('[type="submit"]');
+  botonIngresar.disabled = true;
+  botonIngresar.textContent = 'Ingresando…';
+  try {
+    const resultado = exigirRespuestaCorrecta(await pedirALaApi('/api/auth/login', {
+      metodo: 'POST',
+      cuerpo: { email: correo, password: contrasena },
+    }));
+    guardarSesion(resultado.token, resultado.user);
+    window.location.replace('index.html');
+  } catch (error) {
+    errorGeneral.textContent = error.message || 'No se pudo iniciar sesión. Inténtalo de nuevo.';
     campoContrasena.focus();
+  } finally {
+    botonIngresar.disabled = false;
+    botonIngresar.textContent = 'Ingresar';
   }
 });
 

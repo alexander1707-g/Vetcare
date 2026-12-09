@@ -6,12 +6,23 @@
   <title>VetCare</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
   <link rel="stylesheet" href="styles.css">
-  <!-- Protección: si no hay sesión, vuelve al login antes de mostrar nada -->
+  <style>
+    #estado-autenticacion { max-width: 34rem; margin: 15vh auto; padding: 1.5rem; text-align: center; }
+    #estado-autenticacion[hidden], #aplicacion[hidden] { display: none; }
+  </style>
   <script src="js/sesion.js"></script>
-  <script>if (!obtenerSesion()) window.location.replace('login.html');</script>
+  <script src="js/env.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/proteger-app.js"></script>
 </head>
 <body>
-  <div class="disposicion">
+  <main id="estado-autenticacion" role="status" aria-live="polite">
+    <p id="estado-autenticacion-mensaje">Verificando tu sesión…</p>
+    <button id="autenticacion-reintentar" class="boton boton-secundario" type="button" hidden>Reintentar</button>
+    <button id="autenticacion-cerrar-sesion" class="boton boton-fantasma" type="button" hidden>Cerrar sesión</button>
+  </main>
+  <div id="aplicacion" class="disposicion" hidden>
     <aside class="barra-lateral">
       <div class="marca">
         <span class="marca-icono">🐾</span>
@@ -409,10 +420,7 @@
   <!-- Mensajes de éxito y error -->
   <div id="contenedor-de-notificaciones" class="contenedor-de-notificaciones" aria-live="polite"></div>
 
-  <script src="js/env.js"></script>
-  <script src="js/config.js"></script>
   <script src="js/utilidades.js"></script>
-  <script src="js/api.js"></script>
   <script src="js/mascotas.js"></script>
   <script src="js/especialidades.js"></script>
   <script src="js/formulario-veterinarios.js"></script>
