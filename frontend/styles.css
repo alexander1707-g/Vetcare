@@ -391,3 +391,49 @@ body.menu-abierto { overflow: hidden; }
 .calendario button.activo { background: #2563eb; border-color: #2563eb; color: #fff; }
 @media (max-width: 640px) { .calendario-panel { right: auto; left: 0; } }
 .calendario .etiqueta-del-campo { font-size: .8rem; font-weight: 600; color: #52606d; }
+
+/* ---------- Calendario como icono ---------- */
+.calendario-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calendario .calendario-abrir { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: #2563eb; }
+.calendario .calendario-abrir svg { width: 20px; height: 20px; }
+.calendario .calendario-abrir.con-valor { background: #2563eb; border-color: #2563eb; color: #fff; }
+.calendario .atajos-fecha button { border: 0; background: transparent; }
+.calendario .atajos-fecha button.activo { background: #2563eb; color: #fff; }
+.calendario-panel { right: auto; left: 0; }
+
+/* ---------- Gráficos de porcentaje ---------- */
+.graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grafico { margin-bottom: 0; margin-left: 0; margin-right: 0; }
+.grafico figcaption { font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
+.grafico-cuerpo { display: flex; align-items: center; gap: 16px; }
+.grafico-dona { width: 104px; height: 104px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; }
+.grafico-dona span { width: 68px; height: 68px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.15rem; }
+.grafico ul { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; font-size: .82rem; }
+.grafico li { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.grafico li i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.grafico li span { flex: 1; }
+.grafico li small { color: #7b8794; }
+
+/* ---------- Botón de luna junto a cerrar sesión ---------- */
+.fila-de-sesion { display: flex; align-items: center; gap: 10px; }
+.boton-tema { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: transparent; color: #c9d8ee; cursor: pointer; }
+.boton-tema svg { width: 17px; height: 17px; }
+.boton-tema:hover { background: rgba(255,255,255,.12); color: #fff; }
+.boton-tema:focus-visible { outline: 2px solid #7db3ff; outline-offset: 2px; }
+
+/* ---------- Modo oscuro ---------- */
+:root[data-tema="oscuro"] { color-scheme: dark; }
+:root[data-tema="oscuro"] body { background: #0f172a; color: #e2e8f0; }
+:root[data-tema="oscuro"] .tarjeta, :root[data-tema="oscuro"] .dialogo-confirmacion, :root[data-tema="oscuro"] .calendario-panel, :root[data-tema="oscuro"] .grafico-dona span { background: #1e293b; color: #e2e8f0; }
+:root[data-tema="oscuro"] .formulario-veterinario, :root[data-tema="oscuro"] #panel-formulario-editar .formulario-veterinario, :root[data-tema="oscuro"] .formulario-mascota, :root[data-tema="oscuro"] #panel-formulario-mascota.editando .formulario-mascota { background: #1e293b; border-left-color: #334155; border-right-color: #334155; border-bottom-color: #334155; }
+:root[data-tema="oscuro"] input, :root[data-tema="oscuro"] select, :root[data-tema="oscuro"] .barra-de-herramientas input, :root[data-tema="oscuro"] .barra-de-herramientas select, :root[data-tema="oscuro"] .campo-formulario input[type], :root[data-tema="oscuro"] .campo-formulario select, :root[data-tema="oscuro"] .reporte-busqueda input, :root[data-tema="oscuro"] .desplegable-boton, :root[data-tema="oscuro"] .desplegable-opcion:not([aria-selected="true"]), :root[data-tema="oscuro"] .calendario button:not(.activo):not(.con-valor), :root[data-tema="oscuro"] .calendario select { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+:root[data-tema="oscuro"] .control-flotante-de-filas select { background: #2563eb; color: #fff; }
+:root[data-tema="oscuro"] .calendario .atajos-fecha, :root[data-tema="oscuro"] .atajos-fecha, :root[data-tema="oscuro"] .desplegable-lista { background: #334155; border-color: #475569; }
+:root[data-tema="oscuro"] .calendario .atajos-fecha button:not(.activo) { background: transparent; color: #cbd5e1; }
+:root[data-tema="oscuro"] th, :root[data-tema="oscuro"] .campo-simple label, :root[data-tema="oscuro"] .campo-simple .etiqueta-del-campo, :root[data-tema="oscuro"] .calendario .etiqueta-del-campo, :root[data-tema="oscuro"] .campo-formulario > label, :root[data-tema="oscuro"] .campo-formulario > .etiqueta-del-campo, :root[data-tema="oscuro"] .interruptor-texto, :root[data-tema="oscuro"] .arbol-grupo, :root[data-tema="oscuro"] .arbol-reporte, :root[data-tema="oscuro"] .texto-tenue, :root[data-tema="oscuro"] .grafico li small, :root[data-tema="oscuro"] .login-alterno { color: #a8b6cb; }
+:root[data-tema="oscuro"] th, :root[data-tema="oscuro"] td, :root[data-tema="oscuro"] .formulario-acciones { border-color: #334155; }
+:root[data-tema="oscuro"] tbody tr:hover, :root[data-tema="oscuro"] .arbol-grupo:hover, :root[data-tema="oscuro"] .arbol-grupo.veterinarios:hover, :root[data-tema="oscuro"] .arbol-reporte:hover, :root[data-tema="oscuro"] .arbol-reporte.activa, :root[data-tema="oscuro"] .arbol-hijos.veterinarios .arbol-reporte.activa { background: #273449; }
+:root[data-tema="oscuro"] code, :root[data-tema="oscuro"] .boton-fantasma { background: #334155; color: #e2e8f0; }
+:root[data-tema="oscuro"] .boton-secundario { background: #0f172a; color: #93c5fd; }
+:root[data-tema="oscuro"] .campo-formulario input:disabled { background: #334155; color: #94a3b8; }
+:root[data-tema="oscuro"] .mensaje-de-error, :root[data-tema="oscuro"] .campo-error { color: #fca5a5; }

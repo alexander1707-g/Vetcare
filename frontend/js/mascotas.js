@@ -55,7 +55,10 @@ function filtrarMascotas() {
   const { desde, hasta } = filtroDeFechasDeMascotas.obtener();
   const texto = obtenerElementoPorId('mascotas-buscar').value.trim().toLowerCase();
 
+  const estado = obtenerElementoPorId('mascotas-filtro-estado').value;
+
   return todasLasMascotas.filter((mascota) => {
+    if (estado && (estado === 'activas') !== mascota.is_active) return false;
     const coincideConElTexto =
       mascota.name.toLowerCase().includes(texto) || mascota.client_name.toLowerCase().includes(texto);
     // birth_date llega como AAAA-MM-DD, así que se compara como texto.
@@ -117,6 +120,13 @@ function dibujarMascotas() {
   const paginacion = obtenerElementoPorId('mascotas-paginacion');
 
   const mascotasFiltradas = filtrarMascotas();
+
+  const activas = mascotasFiltradas.filter((mascota) => mascota.is_active).length;
+  dibujarGraficos('mascotas-graficos', [
+    { titulo: 'Estado de las mascotas', datos: [['Activas', activas], ['Inactivas', mascotasFiltradas.length - activas]], colores: ['#16a34a', '#ef4444'] },
+    { titulo: 'Mascotas por especie', datos: contarPor(mascotasFiltradas, (mascota) => mascota.species) },
+    { titulo: 'Mascotas por sexo', datos: contarPor(mascotasFiltradas, (mascota) => mascota.sex) },
+  ]);
 
   if (mascotasFiltradas.length === 0) {
     tabla.hidden = contador.hidden = paginacion.hidden = true;
@@ -385,6 +395,13 @@ obtenerElementoPorId('boton-actualizar-mascotas').addEventListener('click', carg
 obtenerElementoPorId('mascota-species').addEventListener('input', actualizarSugerencias);
 obtenerElementoPorId('mascotas-buscar').addEventListener('input', () => irAPaginaDeMascotas(1));
 obtenerElementoPorId('mascotas-limite').addEventListener('change', () => irAPaginaDeMascotas(1));
+obtenerElementoPorId('mascotas-filtro-estado').addEventListener('change', () => irAPaginaDeMascotas(1));
+obtenerElementoPorId('mascotas-limpiar').addEventListener('click', () => {
+  obtenerElementoPorId('mascotas-buscar').value = '';
+  obtenerElementoPorId('mascotas-filtro-estado').value = '';
+  filtroDeFechasDeMascotas.limpiar();
+  irAPaginaDeMascotas(1);
+});
 
 obtenerElementoPorId('mascotas-primera-pagina').addEventListener('click', () => irAPaginaDeMascotas(1));
 obtenerElementoPorId('mascotas-pagina-anterior').addEventListener('click', () => irAPaginaDeMascotas(paginaDeMascotas - 1));

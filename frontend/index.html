@@ -11,6 +11,7 @@
     #estado-autenticacion { max-width: 34rem; margin: 15vh auto; padding: 1.5rem; text-align: center; }
     #estado-autenticacion[hidden], #aplicacion[hidden] { display: none; }
   </style>
+  <script src="js/tema.js"></script>
   <script src="js/sesion.js"></script>
   <script src="js/env.js"></script>
   <script src="js/config.js"></script>
@@ -71,10 +72,13 @@
             <small id="usuario-correo"></small>
           </div>
         </div>
+        <div class="fila-de-sesion">
+        <button id="boton-tema" class="boton-tema" type="button" aria-pressed="false" aria-label="Activar modo oscuro" title="Activar modo oscuro"></button>
         <button id="boton-cerrar-sesion" class="boton-cerrar-sesion" type="button">
           <span>Cerrar sesión</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>
         </button>
+        </div>
       </div>
     </aside>
 
@@ -188,7 +192,18 @@
             <input id="mascotas-buscar" type="search" placeholder="Nombre de la mascota o del dueño…" autocomplete="off">
           </div>
           <div class="calendario" id="mascotas-fechas"></div>
+          <div class="campo-simple">
+            <label for="mascotas-filtro-estado">Estado</label>
+            <select id="mascotas-filtro-estado">
+              <option value="">Todos</option>
+              <option value="activas">Activo</option>
+              <option value="inactivas">Inactivo</option>
+            </select>
+          </div>
+          <button id="mascotas-limpiar" class="boton boton-fantasma" type="button">Limpiar</button>
         </div>
+
+        <div class="graficos" id="mascotas-graficos" hidden></div>
 
         <!-- ---------- Tabla ---------- -->
         <div class="tarjeta tarjeta-de-tabla">
@@ -288,8 +303,29 @@
 
         <!-- ---------- Calendario ---------- -->
         <div class="tarjeta barra-de-herramientas">
+          <div class="campo-simple expandible">
+            <label for="veterinarios-buscar">Buscar</label>
+            <div class="fila-de-busqueda">
+              <select id="veterinarios-campo" aria-label="Buscar por">
+                <option value="veterinario">Por veterinario</option>
+                <option value="cliente">Por cliente</option>
+              </select>
+              <input id="veterinarios-buscar" type="search" placeholder="Nombre del veterinario…" autocomplete="off">
+            </div>
+          </div>
           <div class="calendario" id="veterinarios-fechas"></div>
+          <div class="campo-simple">
+            <label for="veterinarios-filtro-estado">Estado</label>
+            <select id="veterinarios-filtro-estado">
+              <option value="">Todos</option>
+              <option value="activos">Activo</option>
+              <option value="inactivos">Inactivo</option>
+            </select>
+          </div>
+          <button id="veterinarios-limpiar" class="boton boton-fantasma" type="button">Limpiar</button>
         </div>
+
+        <div class="graficos" id="veterinarios-graficos" hidden></div>
 
         <!-- ---------- Tabla ---------- -->
         <div class="tarjeta tarjeta-de-tabla">
@@ -440,6 +476,7 @@
   <div id="contenedor-de-notificaciones" class="contenedor-de-notificaciones" aria-live="polite"></div>
 
   <script src="js/utilidades.js"></script>
+  <script src="js/graficos.js"></script>
   <script src="js/mascotas.js"></script>
   <script src="js/especialidades.js"></script>
   <script src="js/formulario-veterinarios.js"></script>

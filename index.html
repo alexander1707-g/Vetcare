@@ -11,6 +11,7 @@
     #estado-autenticacion { max-width: 34rem; margin: 15vh auto; padding: 1.5rem; text-align: center; }
     #estado-autenticacion[hidden], #aplicacion[hidden] { display: none; }
   </style>
+  <script src="js/tema.js"></script>
   <script src="js/sesion.js"></script>
   <script src="js/env.js"></script>
   <script src="js/config.js"></script>
@@ -71,10 +72,13 @@
             <small id="usuario-correo"></small>
           </div>
         </div>
+        <div class="fila-de-sesion">
+        <button id="boton-tema" class="boton-tema" type="button" aria-pressed="false" aria-label="Activar modo oscuro" title="Activar modo oscuro"></button>
         <button id="boton-cerrar-sesion" class="boton-cerrar-sesion" type="button">
           <span>Cerrar sesión</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>
         </button>
+        </div>
       </div>
     </aside>
 
@@ -102,7 +106,7 @@
             <form id="formulario-mascota" class="tarjeta formulario-mascota" novalidate>
               <div class="formulario-encabezado">
                 <h2 id="mascota-formulario-titulo">➕ Registrar nueva mascota</h2>
-                <p class="texto-tenue texto-pequeno" id="mascota-formulario-ayuda">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.</p>
+                <p class="texto-tenue texto-pequeno" id="mascota-formulario-ayuda">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios.</p>
               </div>
 
               <div class="formulario-cuadricula">
@@ -128,12 +132,18 @@
                   <p class="campo-error" id="mascota-client_id-error" role="alert"></p>
                 </div>
 
-                <div class="campo-formulario" id="mascota-breed_id-contenedor">
-                  <label for="mascota-breed_id">Raza <span class="requerido" aria-hidden="true">*</span></label>
-                  <select id="mascota-breed_id" name="breed_id">
-                    <option value="">Cargando razas…</option>
-                  </select>
-                  <p class="campo-error" id="mascota-breed_id-error" role="alert"></p>
+                <div class="campo-formulario" id="mascota-species-contenedor">
+                  <label for="mascota-species">Tipo de animal <span class="requerido" aria-hidden="true">*</span></label>
+                  <input id="mascota-species" name="species" type="text" maxlength="40" list="lista-species" placeholder="Ej. Perro" autocomplete="off">
+                  <datalist id="lista-species"></datalist>
+                  <p class="campo-error" id="mascota-species-error" role="alert"></p>
+                </div>
+
+                <div class="campo-formulario" id="mascota-breed-contenedor">
+                  <label for="mascota-breed">Raza <span class="requerido" aria-hidden="true">*</span></label>
+                  <input id="mascota-breed" name="breed" type="text" maxlength="60" list="lista-breed" placeholder="Ej. Labrador Retriever" autocomplete="off">
+                  <datalist id="lista-breed"></datalist>
+                  <p class="campo-error" id="mascota-breed-error" role="alert"></p>
                 </div>
 
                 <div class="campo-formulario" id="mascota-birth_date-contenedor">
@@ -175,39 +185,25 @@
           </div>
         </div>
 
-        <!-- ---------- Búsqueda y filtros ---------- -->
+        <!-- ---------- Calendario ---------- -->
         <div class="tarjeta barra-de-herramientas">
           <div class="campo-simple expandible">
             <label for="mascotas-buscar">Buscar</label>
-            <input id="mascotas-buscar" type="search" placeholder="Nombre de la mascota o del dueño…" autocomplete="off" />
+            <input id="mascotas-buscar" type="search" placeholder="Nombre de la mascota o del dueño…" autocomplete="off">
           </div>
-          <div class="campo-simple filtro-fechas" id="mascotas-fechas">
-            <span class="etiqueta-del-campo">Fecha</span>
-            <button class="filtro-fechas-boton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filtrar por fecha de nacimiento" title="Filtrar por fecha de nacimiento">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-              <span class="filtro-fechas-punto" aria-hidden="true" hidden></span>
-            </button>
-            <div class="filtro-fechas-panel" role="dialog" aria-label="Filtrar por fecha de nacimiento" hidden>
-              <div class="filtro-fechas-encabezado">
-                <span class="filtro-fechas-titulo">Fecha de nacimiento</span>
-                <button id="mascotas-fechas-borrar" class="filtro-fechas-quitar" type="button" hidden>Quitar</button>
-              </div>
-              <div class="filtro-fechas-campos">
-                <label>Desde<input id="mascotas-fecha-desde" class="vacio" type="date"></label>
-                <label>Hasta<input id="mascotas-fecha-hasta" class="vacio" type="date"></label>
-              </div>
-            </div>
-          </div>
+          <div class="calendario" id="mascotas-fechas"></div>
           <div class="campo-simple">
             <label for="mascotas-filtro-estado">Estado</label>
             <select id="mascotas-filtro-estado">
-              <option value="">Todas</option>
-              <option value="activas">Activas</option>
-              <option value="inactivas">Inactivas</option>
+              <option value="">Todos</option>
+              <option value="activas">Activo</option>
+              <option value="inactivas">Inactivo</option>
             </select>
           </div>
           <button id="mascotas-limpiar" class="boton boton-fantasma" type="button">Limpiar</button>
         </div>
+
+        <div class="graficos" id="mascotas-graficos" hidden></div>
 
         <!-- ---------- Tabla ---------- -->
         <div class="tarjeta tarjeta-de-tabla">
@@ -274,7 +270,7 @@
             <form id="formulario-crear" class="tarjeta formulario-veterinario" novalidate>
               <div class="formulario-encabezado">
                 <h2>➕ Registrar nuevo veterinario</h2>
-                <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/veterinarios</code>.</p>
+                <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios.</p>
               </div>
               <div class="formulario-cuadricula" id="campos-formulario-crear"></div>
               <div class="formulario-acciones">
@@ -293,7 +289,7 @@
               <form id="formulario-editar" novalidate>
                 <div class="formulario-encabezado">
                   <h2>✏️ Editando a <span id="editar-nombre-del-veterinario"></span></h2>
-                  <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán los cambios con <code>PUT /api/veterinarios/:id</code>.</p>
+                  <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios.</p>
                 </div>
                 <div class="formulario-cuadricula" id="campos-formulario-editar"></div>
                 <div class="formulario-acciones">
@@ -305,7 +301,7 @@
           </div>
         </div>
 
-        <!-- ---------- Búsqueda y filtros ---------- -->
+        <!-- ---------- Calendario ---------- -->
         <div class="tarjeta barra-de-herramientas">
           <div class="campo-simple expandible">
             <label for="veterinarios-buscar">Buscar</label>
@@ -314,41 +310,22 @@
                 <option value="veterinario">Por veterinario</option>
                 <option value="cliente">Por cliente</option>
               </select>
-              <input id="veterinarios-buscar" type="search" placeholder="Nombre del veterinario…" autocomplete="off" />
+              <input id="veterinarios-buscar" type="search" placeholder="Nombre del veterinario…" autocomplete="off">
             </div>
           </div>
-          <div class="campo-simple filtro-fechas" id="veterinarios-fechas">
-            <span class="etiqueta-del-campo">Fecha</span>
-            <button class="filtro-fechas-boton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filtrar por fecha de la cita" title="Filtrar por fecha de la cita">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-              <span class="filtro-fechas-punto" aria-hidden="true" hidden></span>
-            </button>
-            <div class="filtro-fechas-panel" role="dialog" aria-label="Filtrar por fecha de la cita" hidden>
-              <div class="filtro-fechas-encabezado">
-                <span class="filtro-fechas-titulo">Fecha de la cita</span>
-                <button id="veterinarios-fechas-borrar" class="filtro-fechas-quitar" type="button" hidden>Quitar</button>
-              </div>
-            <div class="atajos-fecha" role="group" aria-label="Atajos de fecha">
-              <button type="button" data-atajo="hoy" aria-pressed="false">Hoy</button>
-              <button type="button" data-atajo="semana" aria-pressed="false">Semana</button>
-              <button type="button" data-atajo="mes" aria-pressed="false">Mes</button>
-            </div>
-              <div class="filtro-fechas-campos">
-                <label>Desde<input id="veterinarios-fecha-desde" class="vacio" type="date"></label>
-                <label>Hasta<input id="veterinarios-fecha-hasta" class="vacio" type="date"></label>
-              </div>
-            </div>
-          </div>
+          <div class="calendario" id="veterinarios-fechas"></div>
           <div class="campo-simple">
             <label for="veterinarios-filtro-estado">Estado</label>
             <select id="veterinarios-filtro-estado">
               <option value="">Todos</option>
-              <option value="activos">Activos</option>
-              <option value="inactivos">Inactivos</option>
+              <option value="activos">Activo</option>
+              <option value="inactivos">Inactivo</option>
             </select>
           </div>
           <button id="veterinarios-limpiar" class="boton boton-fantasma" type="button">Limpiar</button>
         </div>
+
+        <div class="graficos" id="veterinarios-graficos" hidden></div>
 
         <!-- ---------- Tabla ---------- -->
         <div class="tarjeta tarjeta-de-tabla">
@@ -499,6 +476,7 @@
   <div id="contenedor-de-notificaciones" class="contenedor-de-notificaciones" aria-live="polite"></div>
 
   <script src="js/utilidades.js"></script>
+  <script src="js/graficos.js"></script>
   <script src="js/mascotas.js"></script>
   <script src="js/especialidades.js"></script>
   <script src="js/formulario-veterinarios.js"></script>

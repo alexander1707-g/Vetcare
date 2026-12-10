@@ -36,6 +36,7 @@ let numeroDeUltimaPeticion = 0; // descarta respuestas viejas si el usuario sigu
 const filtroDeFechasDeVeterinarios = crearFiltroDeFechas({
   identificadorDelContenedor: 'veterinarios-fechas',
   etiqueta: 'Fecha de la cita',
+  conAtajos: true,
   alCambiar: () => cargarVeterinarios(1),
 });
 
@@ -91,6 +92,9 @@ async function cargarVeterinarios(pagina = 1) {
 
   try {
     const parametros = new URLSearchParams({
+      q: obtenerElementoPorId('veterinarios-buscar').value.trim(),
+      campo: obtenerElementoPorId('veterinarios-campo').value,
+      estado: obtenerElementoPorId('veterinarios-filtro-estado').value,
       desde,
       hasta,
       limite: obtenerElementoPorId('veterinarios-limite').value,
@@ -104,12 +108,14 @@ async function cargarVeterinarios(pagina = 1) {
     paginaActual = contenidoJson.pagina;
     totalDePaginas = contenidoJson.paginas;
 
+    actualizarGraficosDeVeterinarios(parametros, numeroDeEstaPeticion);
+
     if (contenidoJson.total === 0) {
       tabla.hidden = true;
       obtenerElementoPorId('veterinarios-contador').hidden = true;
       obtenerElementoPorId('veterinarios-paginacion').hidden = true;
-      mensajeDeEstado.textContent = desde || hasta
-        ? 'No hay citas en las fechas elegidas.'
+      mensajeDeEstado.textContent = parametros.get('q') || parametros.get('estado') || desde || hasta
+        ? 'No hay resultados con esos filtros.'
         : 'No hay veterinarios ni citas registradas.';
       return;
     }
@@ -138,11 +144,66 @@ async function cargarVeterinarios(pagina = 1) {
   }
 }
 
+// Los porcentajes se calculan con TODAS las filas filtradas, no solo con la página visible.
+async function actualizarGraficosDeVeterinarios(parametrosDeLaTabla, numeroDeEstaPeticion) {
+  try {
+    const parametros = new URLSearchParams(parametrosDeLaTabla);
+    parametros.set('limite', 50);
+    const filas = [];
+    let pagina = 1;
+    let paginas = 1;
+    do {
+      parametros.set('pagina', pagina);
+      const contenido = exigirRespuestaCorrecta(await pedirALaApi('/api/veterinarios?' + parametros));
+      if (numeroDeEstaPeticion !== numeroDeUltimaPeticion) return;
+      filas.push(...contenido.data);
+      paginas = contenido.paginas;
+      pagina += 1;
+    } while (pagina <= paginas);
+
+    const veterinarios = [...new Map(filas.map((fila) => [fila.id, fila])).values()];
+    const activos = veterinarios.filter((veterinario) => veterinario.is_active).length;
+    const citas = filas.filter((fila) => fila.appointment_id != null);
+    dibujarGraficos('veterinarios-graficos', [
+      { titulo: 'Estado de los veterinarios', datos: [['Activos', activos], ['Inactivos', veterinarios.length - activos]], colores: ['#16a34a', '#ef4444'] },
+      { titulo: 'Estado de las citas', datos: contarPor(citas, (cita) => cita.appointment_status) },
+      { titulo: 'Veterinarios por especialidad', datos: contarPor(veterinarios, (veterinario) => veterinario.specialty) },
+    ]);
+  } catch (error) {
+    if (numeroDeEstaPeticion === numeroDeUltimaPeticion) obtenerElementoPorId('veterinarios-graficos').hidden = true;
+    console.error('No se pudieron calcular los gráficos:', error);
+  }
+}
+
 /* ---------------------------------------------------------------------
    Eventos de la vista de veterinarios
    --------------------------------------------------------------------- */
 obtenerElementoPorId('boton-actualizar-veterinarios').addEventListener('click', () => cargarVeterinarios(paginaActual));
 obtenerElementoPorId('veterinarios-limite').addEventListener('change', () => cargarVeterinarios(1));
+
+let temporizadorDeBusqueda;
+const actualizarAyudaDeBusqueda = () => {
+  obtenerElementoPorId('veterinarios-buscar').placeholder =
+    obtenerElementoPorId('veterinarios-campo').value === 'cliente' ? 'Nombre del cliente…' : 'Nombre del veterinario…';
+};
+obtenerElementoPorId('veterinarios-buscar').addEventListener('input', () => {
+  clearTimeout(temporizadorDeBusqueda);
+  temporizadorDeBusqueda = setTimeout(() => cargarVeterinarios(1), 300);
+});
+obtenerElementoPorId('veterinarios-campo').addEventListener('change', () => {
+  actualizarAyudaDeBusqueda();
+  cargarVeterinarios(1);
+});
+obtenerElementoPorId('veterinarios-filtro-estado').addEventListener('change', () => cargarVeterinarios(1));
+obtenerElementoPorId('veterinarios-limpiar').addEventListener('click', () => {
+  clearTimeout(temporizadorDeBusqueda);
+  obtenerElementoPorId('veterinarios-buscar').value = '';
+  obtenerElementoPorId('veterinarios-campo').value = 'veterinario';
+  obtenerElementoPorId('veterinarios-filtro-estado').value = '';
+  filtroDeFechasDeVeterinarios.limpiar();
+  actualizarAyudaDeBusqueda();
+  cargarVeterinarios(1);
+});
 
 obtenerElementoPorId('veterinarios-primera-pagina').addEventListener('click', () => cargarVeterinarios(1));
 obtenerElementoPorId('veterinarios-pagina-anterior').addEventListener('click', () => cargarVeterinarios(paginaActual - 1));

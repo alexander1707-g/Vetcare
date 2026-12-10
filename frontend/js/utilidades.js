@@ -100,7 +100,7 @@ function calcularRango(modo, fecha) {
   return { desde: fechaLocalComoTexto(inicio), hasta: fechaLocalComoTexto(fin) };
 }
 
-function crearFiltroDeFechas({ identificadorDelContenedor, etiqueta, alCambiar }) {
+function crearFiltroDeFechas({ identificadorDelContenedor, etiqueta, alCambiar, conAtajos = false }) {
   const contenedor = obtenerElementoPorId(identificadorDelContenedor);
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const hoy = new Date();
@@ -145,7 +145,13 @@ function crearFiltroDeFechas({ identificadorDelContenedor, etiqueta, alCambiar }
 
     contenedor.innerHTML = `
       <span class="etiqueta-del-campo">${etiqueta}</span>
-      <button type="button" class="calendario-abrir" data-abrir aria-expanded="${abierto}">📅 ${resumen()} <span aria-hidden="true">▾</span></button>
+      <div class="calendario-fila">
+        <button type="button" class="calendario-abrir${rango.desde ? ' con-valor' : ''}" data-abrir aria-expanded="${abierto}" title="${resumen()}" aria-label="${etiqueta}: ${resumen()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>
+        ${conAtajos ? `<div class="atajos-fecha">${[['dia', 'Hoy'], ['semana', 'Esta semana'], ['mes', 'Este mes']].map(([valor, texto]) => {
+          const r = calcularRango(valor, hoy);
+          return boton(`data-atajo="${valor}"`, texto, rango.desde === r.desde && rango.hasta === r.hasta);
+        }).join('')}</div>` : ''}
+      </div>
       <div class="calendario-panel" ${abierto ? '' : 'hidden'}>
         <div class="calendario-modos">
           ${[['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']].map(([valor, texto]) => boton(`data-modo="${valor}"`, texto, modo === valor)).join('')}
@@ -168,6 +174,13 @@ function crearFiltroDeFechas({ identificadorDelContenedor, etiqueta, alCambiar }
     let cambio = false;
 
     if ('abrir' in datos) abierto = !abierto;
+    else if (datos.atajo) {
+      // Un segundo clic sobre el atajo activo quita el filtro.
+      const r = calcularRango(datos.atajo, hoy);
+      rango = rango.desde === r.desde && rango.hasta === r.hasta ? { desde: '', hasta: '' } : r;
+      abierto = false;
+      cambio = true;
+    }
     else if (datos.modo) modo = datos.modo;
     else if (datos.mover) {
       const nueva = new Date(anio, mes, 1);
@@ -194,5 +207,8 @@ function crearFiltroDeFechas({ identificadorDelContenedor, etiqueta, alCambiar }
   });
 
   dibujar();
-  return { obtener: () => ({ ...rango }) };
+  return {
+    obtener: () => ({ ...rango }),
+    limpiar: () => { rango = { desde: '', hasta: '' }; abierto = false; dibujar(); },
+  };
 }
