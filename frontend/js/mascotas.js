@@ -50,25 +50,6 @@ async function cargarMascotas() {
   }
 }
 
-<<<<<<< HEAD
-// Aplica el filtro del calendario (fecha de nacimiento) sobre la lista completa.
-function filtrarMascotas() {
-  const { desde, hasta } = filtroDeFechasDeMascotas.obtener();
-  if (!desde) return todasLasMascotas;
-  // birth_date llega como AAAA-MM-DD, así que se compara como texto.
-  return todasLasMascotas.filter((mascota) =>
-    Boolean(mascota.birth_date) && mascota.birth_date >= desde && mascota.birth_date <= hasta);
-}
-
-// Sugerencias de tipo de animal y raza a partir de las mascotas ya registradas.
-function actualizarSugerencias() {
-  const tipo = obtenerElementoPorId('mascota-species').value.trim().toLowerCase();
-  const opciones = (valores) => [...new Set(valores)].sort()
-    .map((valor) => `<option value="${escaparHtml(valor)}"></option>`).join('');
-  obtenerElementoPorId('lista-species').innerHTML = opciones(todasLasMascotas.map((m) => m.species));
-  obtenerElementoPorId('lista-breed').innerHTML = opciones(
-    todasLasMascotas.filter((m) => !tipo || m.species.toLowerCase() === tipo).map((m) => m.breed));
-=======
 // Aplica la búsqueda y el calendario (fecha de nacimiento) sobre la lista completa.
 function filtrarMascotas() {
   const { desde, hasta } = filtroDeFechasDeMascotas.obtener();
@@ -82,7 +63,6 @@ function filtrarMascotas() {
       !desde || (Boolean(mascota.birth_date) && mascota.birth_date >= desde && mascota.birth_date <= hasta);
     return coincideConElTexto && coincideConLaFecha;
   });
->>>>>>> f05d98a ( espero este si sea)
 }
 
 // Sugerencias de tipo de animal y raza a partir de las mascotas ya registradas.
@@ -144,7 +124,7 @@ function dibujarMascotas() {
     mensaje.className = 'texto-tenue';
     mensaje.textContent = todasLasMascotas.length === 0
       ? 'No hay mascotas registradas.'
-      : 'No hay mascotas nacidas en las fechas elegidas.';
+      : 'Ninguna mascota coincide con la búsqueda.';
     return;
   }
 
@@ -403,10 +383,7 @@ formularioDeMascota.addEventListener('input', (evento) => {
 obtenerElementoPorId('boton-actualizar-mascotas').addEventListener('click', cargarMascotas);
 
 obtenerElementoPorId('mascota-species').addEventListener('input', actualizarSugerencias);
-<<<<<<< HEAD
-=======
 obtenerElementoPorId('mascotas-buscar').addEventListener('input', () => irAPaginaDeMascotas(1));
->>>>>>> f05d98a ( espero este si sea)
 obtenerElementoPorId('mascotas-limite').addEventListener('change', () => irAPaginaDeMascotas(1));
 
 obtenerElementoPorId('mascotas-primera-pagina').addEventListener('click', () => irAPaginaDeMascotas(1));
