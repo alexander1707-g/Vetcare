@@ -57,6 +57,7 @@ function mostrarVista(nombreDeLaVista) {
   }
   if (nombreDeLaVista === 'veterinarios' && !vistaDeVeterinariosYaCargada) {
     cargarVeterinarios();
+    cargarEstadisticasDeVeterinarios();
   }
 }
 

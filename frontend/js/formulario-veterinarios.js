@@ -7,6 +7,9 @@
    Ambos formularios comparten los mismos campos; solo cambia el prefijo
    de los identificadores ("crear" o "editar").
    --------------------------------------------------------------------- */
+// Datos únicos de cada veterinario: se escriben al crear y ya no se pueden cambiar al editar.
+const camposBloqueadosAlEditar = ['document_number', 'professional_card'];
+
 const camposDeTextoDelVeterinario = [
   { nombre: 'first_name', etiqueta: 'Nombre', tipo: 'text', marcadorDePosicion: 'Ej. Laura', autocompletar: 'off' },
   { nombre: 'last_name', etiqueta: 'Apellido', tipo: 'text', marcadorDePosicion: 'Ej. Gómez', autocompletar: 'off' },
@@ -21,14 +24,18 @@ const camposDeTextoDelVeterinario = [
 function construirCamposDelFormulario(prefijo) {
   const camposDeTexto = camposDeTextoDelVeterinario
     .map(
-      (campo) => `
-      <div class="campo-formulario" id="${prefijo}-${campo.nombre}-contenedor">
-        <label for="${prefijo}-${campo.nombre}">${campo.etiqueta} <span class="requerido" aria-hidden="true">*</span></label>
+      (campo) => {
+        const bloqueado = prefijo === 'editar' && camposBloqueadosAlEditar.includes(campo.nombre);
+        return `
+      <div class="campo-formulario${bloqueado ? ' campo-bloqueado' : ''}" id="${prefijo}-${campo.nombre}-contenedor">
+        <label for="${prefijo}-${campo.nombre}">${campo.etiqueta} <span class="requerido" aria-hidden="true">*</span>${bloqueado ? `<span class="insignia-bloqueado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Solo lectura</span>` : ''}</label>
         <input id="${prefijo}-${campo.nombre}" name="${campo.nombre}" type="${campo.tipo}" aria-required="true"
                placeholder="${campo.marcadorDePosicion}" autocomplete="${campo.autocompletar}"
-               ${prefijo === 'editar' && campo.nombre === 'document_number' ? 'disabled title="El documento no se puede modificar al editar"' : ''}>
+               ${bloqueado ? `disabled aria-describedby="${prefijo}-${campo.nombre}-nota" title="Este dato es único y no se puede modificar"` : ''}>
+        ${bloqueado ? `<p class="campo-nota" id="${prefijo}-${campo.nombre}-nota">Es un dato único y no se puede modificar.</p>` : ''}
         <p class="campo-error" id="${prefijo}-${campo.nombre}-error" role="alert"></p>
-      </div>`
+      </div>`;
+      }
     )
     .join('');
 
@@ -167,6 +174,7 @@ function validarDatosDelVeterinario(datos) {
 
 /* ----- Paneles de crear y editar (al abrir uno se cierra el otro) ----- */
 let identificadorDelVeterinarioEnEdicion = null;
+let datosBloqueadosDelVeterinario = {}; // documento y tarjeta tal como llegaron del servidor
 
 const panelDelFormularioDeCrear = crearPanelDesplegable({
   identificadorDelPanel: 'panel-formulario-crear',
@@ -211,6 +219,7 @@ obtenerElementoPorId('formulario-crear').addEventListener('submit', async (event
     reiniciarFormularioDeCrear();
     panelDelFormularioDeCrear.cerrar();
     cargarVeterinarios(1);
+    cargarEstadisticasDeVeterinarios();
   } catch (error) {
     if (error.erroresPorCampo) {
       const erroresSinCampo = mostrarErroresDelFormulario('crear', error.erroresPorCampo);
@@ -231,6 +240,7 @@ obtenerElementoPorId('boton-cancelar-crear').addEventListener('click', () => {
 /* ----- Editar ----- */
 function limpiarSeleccionDeEdicion() {
   identificadorDelVeterinarioEnEdicion = null;
+  datosBloqueadosDelVeterinario = {};
   obtenerElementoPorId('formulario-editar').reset();
   desplegableDeEspecialidadesAlEditar.reiniciar();
   limpiarErroresDelFormulario('editar');
@@ -243,6 +253,7 @@ async function iniciarEdicionDelVeterinario(identificador) {
     const veterinario = exigirRespuestaCorrecta(resultado).data;
 
     identificadorDelVeterinarioEnEdicion = veterinario.id;
+    datosBloqueadosDelVeterinario = Object.fromEntries(camposBloqueadosAlEditar.map((campo) => [campo, veterinario[campo] ?? '']));
     limpiarErroresDelFormulario('editar');
 
     camposDeTextoDelVeterinario.forEach((campo) => {
@@ -268,8 +279,9 @@ obtenerElementoPorId('formulario-editar').addEventListener('submit', async (even
   if (identificadorDelVeterinarioEnEdicion === null) return;
   limpiarErroresDelFormulario('editar');
 
-  const datos = leerDatosDelFormulario('editar', desplegableDeEspecialidadesAlEditar);
+  const datos = { ...leerDatosDelFormulario('editar', desplegableDeEspecialidadesAlEditar), ...datosBloqueadosDelVeterinario };
   const erroresLocales = validarDatosDelVeterinario(datos);
+  camposBloqueadosAlEditar.forEach((campo) => delete erroresLocales[campo]); // no se pueden corregir desde aquí
   if (Object.keys(erroresLocales).length > 0) {
     mostrarErroresDelFormulario('editar', erroresLocales);
     mostrarNotificacion('Revisa los campos marcados en el formulario.', 'error');
@@ -291,6 +303,7 @@ obtenerElementoPorId('formulario-editar').addEventListener('submit', async (even
     limpiarSeleccionDeEdicion();
     panelDelFormularioDeEditar.cerrar();
     cargarVeterinarios(paginaActual);
+    cargarEstadisticasDeVeterinarios();
   } catch (error) {
     if (error.erroresPorCampo) {
       const erroresSinCampo = mostrarErroresDelFormulario('editar', error.erroresPorCampo);

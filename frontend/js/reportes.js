@@ -38,6 +38,7 @@ let filasDelReporte = [];          // filas que coinciden con la búsqueda
 let columnasDelReporte = [];
 let paginaDelReporte = 1;
 let tablaVisible = true;
+let estadisticasVisibles = true;
 let hayReporteConDatos = false;
 
 // Texto sin tildes y en minúsculas, para buscar sin importar mayúsculas ni acentos.
@@ -55,6 +56,7 @@ function filtrarFilasDelReporte() {
           return normalizarParaBuscar(valor).includes(termino);
         }));
   paginaDelReporte = 1;
+  actualizarEstadisticasDelReporte(filasDelReporte, columnasDelReporte, filasCompletasDelReporte.length);
   dibujarPaginaDelReporte();
 }
 
@@ -98,12 +100,13 @@ function dibujarPaginaDelReporte() {
   aplicarVisibilidadDeLaTabla();
 }
 
-// Muestra u oculta la tabla (con su contador, paginación y selector de filas).
+// Muestra u oculta la tabla (con su contador, paginación y selector de filas) y las estadísticas.
 function aplicarVisibilidadDeLaTabla() {
   obtenerElementoPorId('reporte-contenido-tabla').hidden = !tablaVisible;
   obtenerElementoPorId('reporte-control-de-filas').hidden = !(tablaVisible && hayReporteConDatos);
-  obtenerElementoPorId('reporte-alternar-tabla').setAttribute('aria-expanded', String(tablaVisible));
-  obtenerElementoPorId('reporte-alternar-texto').textContent = tablaVisible ? 'Ocultar tabla' : 'Mostrar tabla';
+  obtenerElementoPorId('reporte-panel-estadisticas').hidden = !(estadisticasVisibles && hayReporteConDatos);
+  obtenerElementoPorId('reporte-pestana-tabla').setAttribute('aria-pressed', String(tablaVisible));
+  obtenerElementoPorId('reporte-pestana-estadisticas').setAttribute('aria-pressed', String(estadisticasVisibles));
 }
 
 function irAPaginaDelReporte(pagina) {
@@ -126,7 +129,6 @@ async function cargarReporte(indice) {
   obtenerElementoPorId('reporte-contador').hidden = true;
   obtenerElementoPorId('reporte-paginacion').hidden = true;
   hayReporteConDatos = false;
-  tablaVisible = true;
   obtenerElementoPorId('reporte-buscar').value = '';
   obtenerElementoPorId('reporte-sin-resultados').hidden = true;
   aplicarVisibilidadDeLaTabla();
@@ -147,6 +149,7 @@ async function cargarReporte(indice) {
     filasDelReporte = filasCompletasDelReporte;
     paginaDelReporte = 1;
     estado.hidden = true;
+    actualizarEstadisticasDelReporte(filasDelReporte, columnasDelReporte, filasCompletasDelReporte.length);
     dibujarPaginaDelReporte();
   } catch (error) {
     if (numeroDeEsteReporte !== numeroDeUltimoReporte) return;
@@ -170,9 +173,15 @@ document.querySelectorAll('.arbol-reporte').forEach((boton) =>
 ['mascotas', 'veterinarios'].forEach((grupo) =>
   crearPanelDesplegable({ identificadorDelPanel: 'arbol-panel-' + grupo, identificadorDelBoton: 'arbol-boton-' + grupo }));
 
-// Botón para mostrar u ocultar la tabla del informe.
-obtenerElementoPorId('reporte-alternar-tabla').addEventListener('click', () => {
+// Pestañas del informe: cada una muestra u oculta su contenido (siempre queda una visible).
+obtenerElementoPorId('reporte-pestana-tabla').addEventListener('click', () => {
   tablaVisible = !tablaVisible;
+  if (!tablaVisible && !estadisticasVisibles) estadisticasVisibles = true;
+  aplicarVisibilidadDeLaTabla();
+});
+obtenerElementoPorId('reporte-pestana-estadisticas').addEventListener('click', () => {
+  estadisticasVisibles = !estadisticasVisibles;
+  if (!estadisticasVisibles && !tablaVisible) tablaVisible = true;
   aplicarVisibilidadDeLaTabla();
 });
 
