@@ -38,8 +38,25 @@ export const OBTENER_MASCOTA = `${SELECT_MASCOTA} WHERE p.id = $1`;
 /** Comprueba que exista un cliente. Parámetros: $1 = id del cliente. */
 export const EXISTE_CLIENTE = `SELECT 1 FROM vetcare.clients WHERE id = $1`;
 
-/** Comprueba que exista una raza. Parámetros: $1 = id de la raza. */
-export const EXISTE_RAZA = `SELECT 1 FROM vetcare.breeds WHERE id = $1`;
+/** Busca una especie sin distinguir mayúsculas. Parámetros: $1 = nombre. */
+export const BUSCAR_ESPECIE = `SELECT id FROM vetcare.species WHERE LOWER(name) = LOWER($1) LIMIT 1`;
+
+/** Crea una especie. Parámetros: $1 = nombre. */
+export const INSERTAR_ESPECIE = `
+  INSERT INTO vetcare.species (name) VALUES ($1)
+  ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+  RETURNING id
+`;
+
+/** Busca una raza de una especie. Parámetros: $1 = id de la especie, $2 = nombre. */
+export const BUSCAR_RAZA = `SELECT id FROM vetcare.breeds WHERE species_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1`;
+
+/** Crea una raza. Parámetros: $1 = id de la especie, $2 = nombre. */
+export const INSERTAR_RAZA = `
+  INSERT INTO vetcare.breeds (species_id, name) VALUES ($1, $2)
+  ON CONFLICT (species_id, name) DO UPDATE SET name = EXCLUDED.name
+  RETURNING id
+`;
 
 /**
  * Crea una mascota y devuelve su id.

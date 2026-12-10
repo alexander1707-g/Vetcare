@@ -35,9 +35,7 @@ let numeroDeUltimaPeticion = 0; // descarta respuestas viejas si el usuario sigu
 // Filtro por fecha de la cita (rango Desde / Hasta con atajos).
 const filtroDeFechasDeVeterinarios = crearFiltroDeFechas({
   identificadorDelContenedor: 'veterinarios-fechas',
-  identificadorDesde: 'veterinarios-fecha-desde',
-  identificadorHasta: 'veterinarios-fecha-hasta',
-  identificadorBorrar: 'veterinarios-fechas-borrar',
+  etiqueta: 'Fecha de la cita',
   alCambiar: () => cargarVeterinarios(1),
 });
 
@@ -82,7 +80,6 @@ async function cargarVeterinarios(pagina = 1) {
   const numeroDeEstaPeticion = ++numeroDeUltimaPeticion;
   const mensajeDeEstado = obtenerElementoPorId('veterinarios-mensaje-de-estado');
   const tabla = obtenerElementoPorId('veterinarios-tabla');
-  const textoDeBusqueda = obtenerElementoPorId('veterinarios-buscar').value.trim();
   const botonActualizar = obtenerElementoPorId('boton-actualizar-veterinarios');
 
   botonActualizar.disabled = true;
@@ -94,11 +91,8 @@ async function cargarVeterinarios(pagina = 1) {
 
   try {
     const parametros = new URLSearchParams({
-      q: textoDeBusqueda,
       desde,
       hasta,
-      campo: obtenerElementoPorId('veterinarios-campo').value,
-      estado: obtenerElementoPorId('veterinarios-filtro-estado').value,
       limite: obtenerElementoPorId('veterinarios-limite').value,
       pagina,
     });
@@ -114,11 +108,9 @@ async function cargarVeterinarios(pagina = 1) {
       tabla.hidden = true;
       obtenerElementoPorId('veterinarios-contador').hidden = true;
       obtenerElementoPorId('veterinarios-paginacion').hidden = true;
-      mensajeDeEstado.textContent = textoDeBusqueda
-        ? `Sin resultados para "${textoDeBusqueda}" en ${obtenerElementoPorId('veterinarios-campo').value === 'cliente' ? 'clientes' : 'veterinarios'}.`
-        : (desde || hasta)
-          ? 'No hay citas en el rango de fechas elegido.'
-          : 'No hay veterinarios ni citas registradas.';
+      mensajeDeEstado.textContent = desde || hasta
+        ? 'No hay citas en las fechas elegidas.'
+        : 'No hay veterinarios ni citas registradas.';
       return;
     }
 
@@ -149,33 +141,8 @@ async function cargarVeterinarios(pagina = 1) {
 /* ---------------------------------------------------------------------
    Eventos de la vista de veterinarios
    --------------------------------------------------------------------- */
-let temporizadorDeBusqueda;
-
 obtenerElementoPorId('boton-actualizar-veterinarios').addEventListener('click', () => cargarVeterinarios(paginaActual));
-
-obtenerElementoPorId('veterinarios-buscar').addEventListener('input', () => {
-  clearTimeout(temporizadorDeBusqueda);
-  temporizadorDeBusqueda = setTimeout(() => cargarVeterinarios(1), 300); // espera a que termine de escribir
-});
-
-obtenerElementoPorId('veterinarios-campo').addEventListener('change', () => {
-  obtenerElementoPorId('veterinarios-buscar').placeholder =
-    obtenerElementoPorId('veterinarios-campo').value === 'cliente' ? 'Nombre del cliente…' : 'Nombre del veterinario…';
-  cargarVeterinarios(1);
-});
-
-obtenerElementoPorId('veterinarios-filtro-estado').addEventListener('change', () => cargarVeterinarios(1));
 obtenerElementoPorId('veterinarios-limite').addEventListener('change', () => cargarVeterinarios(1));
-
-obtenerElementoPorId('veterinarios-limpiar').addEventListener('click', () => {
-  obtenerElementoPorId('veterinarios-buscar').value = '';
-  obtenerElementoPorId('veterinarios-campo').value = 'veterinario';
-  obtenerElementoPorId('veterinarios-filtro-estado').value = '';
-  filtroDeFechasDeVeterinarios.limpiar();
-  obtenerElementoPorId('veterinarios-limite').value = '10';
-  obtenerElementoPorId('veterinarios-buscar').placeholder = 'Nombre del veterinario…';
-  cargarVeterinarios(1);
-});
 
 obtenerElementoPorId('veterinarios-primera-pagina').addEventListener('click', () => cargarVeterinarios(1));
 obtenerElementoPorId('veterinarios-pagina-anterior').addEventListener('click', () => cargarVeterinarios(paginaActual - 1));

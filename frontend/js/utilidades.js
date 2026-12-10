@@ -75,98 +75,124 @@ function crearPanelDesplegable({ identificadorDelPanel, identificadorDelBoton, a
 }
 
 /* ---------------------------------------------------------------------
-   Filtro por rango de fechas (Desde / Hasta + atajos opcionales)
-   El HTML trae los campos; esta función los conecta y avisa con alCambiar().
+   Calendario desplegable para filtrar por día, semana o mes
    --------------------------------------------------------------------- */
 function fechaLocalComoTexto(fecha) {
-  const anio = fecha.getFullYear();
   const mes = String(fecha.getMonth() + 1).padStart(2, '0');
   const dia = String(fecha.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
 }
 
-// Rango de un atajo: hoy, semana (lunes a domingo) o mes actual.
-function calcularRangoDeAtajo(tipo) {
-  const hoy = new Date();
-  hoy.setHours(12, 0, 0, 0);
-  let inicio = new Date(hoy);
-  let fin = new Date(hoy);
-
-  if (tipo === 'semana') {
-    inicio.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+// Primer y último día del periodo que contiene la fecha (la semana va de lunes a domingo).
+function calcularRango(modo, fecha) {
+  const anio = fecha.getFullYear();
+  const mes = fecha.getMonth();
+  let inicio = new Date(anio, mes, fecha.getDate(), 12);
+  let fin = new Date(inicio);
+  if (modo === 'semana') {
+    inicio.setDate(inicio.getDate() - ((inicio.getDay() + 6) % 7));
     fin = new Date(inicio);
     fin.setDate(inicio.getDate() + 6);
-  } else if (tipo === 'mes') {
-    inicio = new Date(hoy.getFullYear(), hoy.getMonth(), 1, 12);
-    fin = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0, 12);
+  } else if (modo === 'mes') {
+    inicio = new Date(anio, mes, 1, 12);
+    fin = new Date(anio, mes + 1, 0, 12);
   }
   return { desde: fechaLocalComoTexto(inicio), hasta: fechaLocalComoTexto(fin) };
 }
 
-function crearFiltroDeFechas({ identificadorDelContenedor, identificadorDesde, identificadorHasta, identificadorBorrar, alCambiar }) {
+function crearFiltroDeFechas({ identificadorDelContenedor, etiqueta, alCambiar }) {
   const contenedor = obtenerElementoPorId(identificadorDelContenedor);
-  const campoDesde = obtenerElementoPorId(identificadorDesde);
-  const campoHasta = obtenerElementoPorId(identificadorHasta);
-  const botonBorrar = obtenerElementoPorId(identificadorBorrar);
-  const pildora = contenedor.querySelector('.rango-fechas');
-  const atajos = [...contenedor.querySelectorAll('[data-atajo]')];
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const hoy = new Date();
+  let modo = 'dia';
+  let anio = hoy.getFullYear();
+  let mes = hoy.getMonth();
+  let rango = { desde: '', hasta: '' };
+  let abierto = false;
 
-  function sincronizar() {
-    campoDesde.max = campoHasta.value || '';
-    campoHasta.min = campoDesde.value || '';
-    campoDesde.classList.toggle('vacio', !campoDesde.value);
-    campoHasta.classList.toggle('vacio', !campoHasta.value);
-    const hayFiltro = Boolean(campoDesde.value || campoHasta.value);
-    pildora.classList.toggle('con-valor', hayFiltro);
-    botonBorrar.hidden = !hayFiltro;
-    atajos.forEach((boton) => {
-      const rango = calcularRangoDeAtajo(boton.dataset.atajo);
-      const activo = rango.desde === campoDesde.value && rango.hasta === campoHasta.value;
-      boton.classList.toggle('activo', activo);
-      boton.setAttribute('aria-pressed', String(activo));
-    });
+  const enTexto = (fecha) => fecha.split('-').reverse().join('/');
+
+  function resumen() {
+    if (!rango.desde) return 'Todas las fechas';
+    if (rango.desde === rango.hasta) return enTexto(rango.desde);
+    return `${enTexto(rango.desde)} – ${enTexto(rango.hasta)}`;
   }
 
-  function establecer(desde, hasta) {
-    campoDesde.value = desde;
-    campoHasta.value = hasta;
-    sincronizar();
+  const seleccionado = (fecha) => rango.desde && fecha >= rango.desde && fecha <= rango.hasta;
+
+  function boton(datos, texto, activo, clase = '') {
+    return `<button type="button" ${datos} class="${clase}${activo ? ' activo' : ''}" aria-pressed="${Boolean(activo)}">${texto}</button>`;
   }
 
-  // Un clic en cualquier parte del campo abre el calendario.
-  [campoDesde, campoHasta].forEach((campo) =>
-    campo.addEventListener('click', () => {
-      try { campo.showPicker?.(); } catch { /* el navegador no lo permite: se escribe a mano */ }
-    })
-  );
+  function cuadricula() {
+    if (modo === 'mes') {
+      return `<div class="calendario-meses">${MESES.map((nombre, i) =>
+        boton(`data-mes="${i}"`, nombre, rango.desde === fechaLocalComoTexto(new Date(anio, i, 1, 12)) && rango.hasta === calcularRango('mes', new Date(anio, i, 1)).hasta)).join('')}</div>`;
+    }
+    const vacios = (new Date(anio, mes, 1).getDay() + 6) % 7;
+    const total = new Date(anio, mes + 1, 0).getDate();
+    let celdas = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map((d) => `<span>${d}</span>`).join('') + '<i></i>'.repeat(vacios);
+    for (let dia = 1; dia <= total; dia++) {
+      const fecha = fechaLocalComoTexto(new Date(anio, mes, dia, 12));
+      celdas += boton(`data-dia="${dia}"`, dia, seleccionado(fecha), fecha === fechaLocalComoTexto(hoy) ? 'hoy' : '');
+    }
+    return `<div class="calendario-dias">${celdas}</div>`;
+  }
 
-  campoDesde.addEventListener('change', () => {
-    if (campoDesde.value && campoHasta.value && campoDesde.value > campoHasta.value) campoHasta.value = campoDesde.value;
-    sincronizar();
-    alCambiar();
+  function dibujar() {
+    const anios = [];
+    for (let a = hoy.getFullYear() + 2; a >= 1900; a--) anios.push(`<option ${a === anio ? 'selected' : ''}>${a}</option>`);
+
+    contenedor.innerHTML = `
+      <span class="etiqueta-del-campo">${etiqueta}</span>
+      <button type="button" class="calendario-abrir" data-abrir aria-expanded="${abierto}">📅 ${resumen()} <span aria-hidden="true">▾</span></button>
+      <div class="calendario-panel" ${abierto ? '' : 'hidden'}>
+        <div class="calendario-modos">
+          ${[['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']].map(([valor, texto]) => boton(`data-modo="${valor}"`, texto, modo === valor)).join('')}
+        </div>
+        <div class="calendario-cabecera">
+          <button type="button" data-mover="-1" aria-label="Anterior">‹</button>
+          ${modo === 'mes' ? '' : `<strong>${MESES[mes]}</strong>`}
+          <select aria-label="Año">${anios.join('')}</select>
+          <button type="button" data-mover="1" aria-label="Siguiente">›</button>
+        </div>
+        ${cuadricula()}
+        <button type="button" class="calendario-quitar" data-quitar ${rango.desde ? '' : 'disabled'}>Ver todas las fechas</button>
+      </div>`;
+  }
+
+  contenedor.addEventListener('click', (evento) => {
+    const elegido = evento.target.closest('button');
+    if (!elegido) return;
+    const datos = elegido.dataset;
+    let cambio = false;
+
+    if ('abrir' in datos) abierto = !abierto;
+    else if (datos.modo) modo = datos.modo;
+    else if (datos.mover) {
+      const nueva = new Date(anio, mes, 1);
+      if (modo === 'mes') nueva.setFullYear(anio + Number(datos.mover));
+      else nueva.setMonth(mes + Number(datos.mover));
+      anio = nueva.getFullYear();
+      mes = nueva.getMonth();
+    } else {
+      if (datos.dia) rango = calcularRango(modo, new Date(anio, mes, Number(datos.dia)));
+      else if (datos.mes) rango = calcularRango('mes', new Date(anio, Number(datos.mes), 1));
+      else if ('quitar' in datos) rango = { desde: '', hasta: '' };
+      else return;
+      abierto = false;
+      cambio = true;
+    }
+    dibujar();
+    if (cambio) alCambiar();
   });
-  campoHasta.addEventListener('change', () => {
-    if (campoDesde.value && campoHasta.value && campoHasta.value < campoDesde.value) campoDesde.value = campoHasta.value;
-    sincronizar();
-    alCambiar();
+
+  contenedor.addEventListener('change', (evento) => {
+    if (!evento.target.matches('select')) return;
+    anio = Number(evento.target.value);
+    dibujar();
   });
-  botonBorrar.addEventListener('click', () => { establecer('', ''); alCambiar(); });
 
-  atajos.forEach((boton) =>
-    boton.addEventListener('click', () => {
-      if (boton.classList.contains('activo')) {
-        establecer('', '');
-      } else {
-        const rango = calcularRangoDeAtajo(boton.dataset.atajo);
-        establecer(rango.desde, rango.hasta);
-      }
-      alCambiar();
-    })
-  );
-
-  sincronizar();
-  return {
-    obtener: () => ({ desde: campoDesde.value, hasta: campoHasta.value }),
-    limpiar: () => establecer('', ''),
-  };
+  dibujar();
+  return { obtener: () => ({ ...rango }) };
 }

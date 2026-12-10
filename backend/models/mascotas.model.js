@@ -6,7 +6,10 @@ import {
   LISTAR_MASCOTAS,
   OBTENER_MASCOTA,
   EXISTE_CLIENTE,
-  EXISTE_RAZA,
+  BUSCAR_ESPECIE,
+  INSERTAR_ESPECIE,
+  BUSCAR_RAZA,
+  INSERTAR_RAZA,
   INSERTAR_MASCOTA,
   ACTUALIZAR_MASCOTA,
   ELIMINAR_MASCOTA,
@@ -51,11 +54,19 @@ export const buscarMascotaPorId = async (id) => {
 export const existeCliente = async (id) => (await query(EXISTE_CLIENTE, [id])).length > 0;
 
 /**
- * Indica si existe una raza.
- * @param {number} id
- * @returns {Promise<boolean>}
+ * Devuelve el id de la raza a partir de los nombres; crea la especie o la raza si no existen.
+ * @param {string} especie
+ * @param {string} raza
+ * @returns {Promise<number>}
  */
-export const existeRaza = async (id) => (await query(EXISTE_RAZA, [id])).length > 0;
+export const obtenerIdDeRaza = async (especie, raza) => {
+  const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+  let [filaEspecie] = await query(BUSCAR_ESPECIE, [especie]);
+  if (!filaEspecie) [filaEspecie] = await query(INSERTAR_ESPECIE, [capitalizar(especie)]);
+  let [filaRaza] = await query(BUSCAR_RAZA, [filaEspecie.id, raza]);
+  if (!filaRaza) [filaRaza] = await query(INSERTAR_RAZA, [filaEspecie.id, capitalizar(raza)]);
+  return filaRaza.id;
+};
 
 /**
  * Crea una mascota.

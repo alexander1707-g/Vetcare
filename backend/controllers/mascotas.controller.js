@@ -7,7 +7,7 @@ import {
   listarMascotas,
   buscarMascotaPorId,
   existeCliente,
-  existeRaza,
+  obtenerIdDeRaza,
   insertarMascota,
   modificarMascota,
   borrarMascota,
@@ -30,7 +30,7 @@ const responderError = (res, accion, err) => {
 };
 
 /**
- * Valida el cuerpo de la petición y comprueba que el cliente y la raza existan.
+ * Valida el cuerpo de la petición y comprueba el cliente y resuelve la raza.
  * @param {*} body - req.body
  * @returns {Promise<{ errores: string[], datos: object|null }>}
  */
@@ -41,8 +41,9 @@ const prepararDatos = async (body) => {
   if (!(await existeCliente(datos.client_id))) {
     errores.push(`El cliente con id ${datos.client_id} no existe`);
   }
-  if (!(await existeRaza(datos.breed_id))) {
-    errores.push(`La raza con id ${datos.breed_id} no existe`);
+  // La especie y la raza solo se crean si todo lo demás es válido.
+  if (errores.length === 0) {
+    datos.breed_id = await obtenerIdDeRaza(datos.species, datos.breed);
   }
   return { errores, datos };
 };

@@ -18,14 +18,12 @@ const botonNuevaMascota = obtenerElementoPorId('boton-nueva-mascota');
 // Filtro por fecha de nacimiento (rango Desde / Hasta).
 const filtroDeFechasDeMascotas = crearFiltroDeFechas({
   identificadorDelContenedor: 'mascotas-fechas',
-  identificadorDesde: 'mascotas-fecha-desde',
-  identificadorHasta: 'mascotas-fecha-hasta',
-  identificadorBorrar: 'mascotas-fechas-borrar',
+  etiqueta: 'Fecha de nacimiento',
   alCambiar: () => irAPaginaDeMascotas(1),
 });
 
 // Campos que tienen un mensaje de error propio debajo.
-const camposDeLaMascota = ['name', 'sex', 'client_id', 'breed_id', 'birth_date', 'weight_kg', 'color'];
+const camposDeLaMascota = ['name', 'sex', 'client_id', 'species', 'breed', 'birth_date', 'weight_kg', 'color'];
 
 /* ---------------------------------------------------------------------
    R - LEER: pedir la lista al backend y dibujarla
@@ -52,26 +50,23 @@ async function cargarMascotas() {
   }
 }
 
-// Aplica la búsqueda y el filtro de estado sobre la lista completa.
+// Aplica el filtro del calendario (fecha de nacimiento) sobre la lista completa.
 function filtrarMascotas() {
-  const texto = obtenerElementoPorId('mascotas-buscar').value.trim().toLowerCase();
-  const estado = obtenerElementoPorId('mascotas-filtro-estado').value;
   const { desde, hasta } = filtroDeFechasDeMascotas.obtener();
+  if (!desde) return todasLasMascotas;
+  // birth_date llega como AAAA-MM-DD, así que se compara como texto.
+  return todasLasMascotas.filter((mascota) =>
+    Boolean(mascota.birth_date) && mascota.birth_date >= desde && mascota.birth_date <= hasta);
+}
 
-  return todasLasMascotas.filter((mascota) => {
-    const coincideConElTexto =
-      texto === '' ||
-      mascota.name.toLowerCase().includes(texto) ||
-      mascota.client_name.toLowerCase().includes(texto);
-    const coincideConElEstado = estado === '' || (estado === 'activas') === mascota.is_active;
-    // birth_date llega como AAAA-MM-DD, así que se compara como texto.
-    const coincideConLaFecha =
-      (!desde && !hasta) ||
-      (Boolean(mascota.birth_date) &&
-        (!desde || mascota.birth_date >= desde) &&
-        (!hasta || mascota.birth_date <= hasta));
-    return coincideConElTexto && coincideConElEstado && coincideConLaFecha;
-  });
+// Sugerencias de tipo de animal y raza a partir de las mascotas ya registradas.
+function actualizarSugerencias() {
+  const tipo = obtenerElementoPorId('mascota-species').value.trim().toLowerCase();
+  const opciones = (valores) => [...new Set(valores)].sort()
+    .map((valor) => `<option value="${escaparHtml(valor)}"></option>`).join('');
+  obtenerElementoPorId('lista-species').innerHTML = opciones(todasLasMascotas.map((m) => m.species));
+  obtenerElementoPorId('lista-breed').innerHTML = opciones(
+    todasLasMascotas.filter((m) => !tipo || m.species.toLowerCase() === tipo).map((m) => m.breed));
 }
 
 // "2021-03-15" -> "15/03/2021" (se parte el texto para evitar problemas de zona horaria).
@@ -123,7 +118,7 @@ function dibujarMascotas() {
     mensaje.className = 'texto-tenue';
     mensaje.textContent = todasLasMascotas.length === 0
       ? 'No hay mascotas registradas.'
-      : 'Ninguna mascota coincide con la búsqueda.';
+      : 'No hay mascotas nacidas en las fechas elegidas.';
     return;
   }
 
@@ -180,9 +175,9 @@ function cerrarFormularioDeMascota() {
   idDeLaMascotaEnEdicion = null;
 }
 
-// Bloquea (o libera) los campos de ID del dueño y de la raza.
+// Bloquea (o libera) los campos de dueño, tipo de animal y raza.
 function establecerCamposDeIdBloqueados(bloqueados) {
-  ['client_id', 'breed_id'].forEach((nombre) => {
+  ['client_id', 'species', 'breed'].forEach((nombre) => {
     const campo = obtenerElementoPorId(`mascota-${nombre}`);
     campo.disabled = bloqueados;
     campo.title = bloqueados ? 'Este dato no se puede modificar al editar' : '';
@@ -197,10 +192,11 @@ function iniciarCreacionDeMascota() {
   actualizarTextoDelInterruptor();
   obtenerElementoPorId('mascota-birth_date').max = obtenerFechaActualComoTexto(); // no permite fechas futuras
   establecerCamposDeIdBloqueados(false);
+  actualizarSugerencias();
 
   obtenerElementoPorId('panel-formulario-mascota').classList.remove('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = '➕ Registrar nueva mascota';
-  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = 'Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.';
+  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = 'Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios.';
   obtenerElementoPorId('boton-guardar-mascota').textContent = 'Guardar mascota';
   abrirFormularioDeMascota();
 }
@@ -216,7 +212,8 @@ function iniciarEdicionDeMascota(identificador) {
   obtenerElementoPorId('mascota-name').value = mascota.name;
   obtenerElementoPorId('mascota-sex').value = mascota.sex;
   obtenerElementoPorId('mascota-client_id').value = mascota.client_id;
-  obtenerElementoPorId('mascota-breed_id').value = mascota.breed_id;
+  obtenerElementoPorId('mascota-species').value = mascota.species;
+  obtenerElementoPorId('mascota-breed').value = mascota.breed;
   obtenerElementoPorId('mascota-birth_date').value = mascota.birth_date || '';
   obtenerElementoPorId('mascota-weight_kg').value = mascota.weight_kg ?? '';
   obtenerElementoPorId('mascota-color').value = mascota.color || '';
@@ -226,7 +223,7 @@ function iniciarEdicionDeMascota(identificador) {
 
   obtenerElementoPorId('panel-formulario-mascota').classList.add('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = `✏️ Editando a ${mascota.name}`;
-  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = `Se enviarán los cambios con <code>PUT /api/mascotas/${mascota.id}</code>.`;
+  obtenerElementoPorId('mascota-formulario-ayuda').textContent = '';
   obtenerElementoPorId('boton-guardar-mascota').textContent = 'Guardar cambios';
   obtenerElementoPorId('panel-formulario-mascota').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -249,8 +246,11 @@ function leerYValidarMascota() {
   const client_id = Number(valorDe('client_id'));
   if (!Number.isInteger(client_id) || client_id < 1) errores.client_id = 'Escribe un ID de cliente válido (entero positivo).';
 
-  const breed_id = Number(valorDe('breed_id'));
-  if (!Number.isInteger(breed_id) || breed_id < 1) errores.breed_id = 'Escribe un ID de raza válido (entero positivo).';
+  const species = valorDe('species');
+  if (!species) errores.species = 'Escribe el tipo de animal.';
+
+  const breed = valorDe('breed');
+  if (!breed) errores.breed = 'Escribe el nombre de la raza.';
 
   const birth_date = valorDe('birth_date');
   if (birth_date && birth_date > obtenerFechaActualComoTexto()) errores.birth_date = 'La fecha no puede ser futura.';
@@ -269,7 +269,8 @@ function leerYValidarMascota() {
     name,
     sex,
     client_id,
-    breed_id,
+    species,
+    breed,
     birth_date: birth_date || null,
     weight_kg,
     color: color || null,
@@ -375,18 +376,8 @@ formularioDeMascota.addEventListener('input', (evento) => {
 
 obtenerElementoPorId('boton-actualizar-mascotas').addEventListener('click', cargarMascotas);
 
-// Buscar, filtrar y cambiar filas por página: solo se vuelve a dibujar (no se pide nada al servidor).
-obtenerElementoPorId('mascotas-buscar').addEventListener('input', () => irAPaginaDeMascotas(1));
-obtenerElementoPorId('mascotas-filtro-estado').addEventListener('change', () => irAPaginaDeMascotas(1));
+obtenerElementoPorId('mascota-species').addEventListener('input', actualizarSugerencias);
 obtenerElementoPorId('mascotas-limite').addEventListener('change', () => irAPaginaDeMascotas(1));
-
-obtenerElementoPorId('mascotas-limpiar').addEventListener('click', () => {
-  obtenerElementoPorId('mascotas-buscar').value = '';
-  obtenerElementoPorId('mascotas-filtro-estado').value = '';
-  filtroDeFechasDeMascotas.limpiar();
-  obtenerElementoPorId('mascotas-limite').value = '10';
-  irAPaginaDeMascotas(1);
-});
 
 obtenerElementoPorId('mascotas-primera-pagina').addEventListener('click', () => irAPaginaDeMascotas(1));
 obtenerElementoPorId('mascotas-pagina-anterior').addEventListener('click', () => irAPaginaDeMascotas(paginaDeMascotas - 1));
