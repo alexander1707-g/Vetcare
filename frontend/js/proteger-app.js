@@ -59,8 +59,13 @@ window.vetcareAuthReady = new Promise((resolver) => {
       return;
     }
 
-    document.getElementById('usuario-nombre').textContent = contenido.user.name || 'Administrador';
+    const nombreVisible = contenido.user.name || 'Administrador';
+    const inicial = nombreVisible.trim().charAt(0).toUpperCase() || 'A';
+    document.getElementById('usuario-nombre').textContent = nombreVisible;
     document.getElementById('usuario-correo').textContent = contenido.user.email || '';
+    document.getElementById('usuario-inicial').textContent = inicial;
+    document.getElementById('barra-usuario-inicial').textContent = inicial;
+    document.getElementById('barra-usuario-nombre').textContent = nombreVisible;
     elementoEstadoAutenticacion.hidden = true;
     aplicacion.hidden = false;
     resolver(contenido.user);

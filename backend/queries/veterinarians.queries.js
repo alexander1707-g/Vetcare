@@ -61,6 +61,9 @@
 
  AND ($3::boolean IS NULL OR T1.is_active = $3)
 
+ AND ($6::date IS NULL OR T3.scheduled_at >= $6::date)
+ AND ($7::date IS NULL OR T3.scheduled_at < $7::date + 1)
+
  ORDER BY
      T1.last_name ASC,
      T1.first_name ASC,
@@ -109,6 +112,9 @@
  )
 
  AND ($3::boolean IS NULL OR T1.is_active = $3)
+
+ AND ($4::date IS NULL OR T3.scheduled_at >= $4::date)
+ AND ($5::date IS NULL OR T3.scheduled_at < $5::date + 1)
  `;
 
 

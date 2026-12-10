@@ -18,23 +18,29 @@ export const listarVeterinarios = ({
     campo,
     estado,
     limite,
-    desplazamiento
+    desplazamiento,
+    desde = null,
+    hasta = null
 }) => {
     return query(LISTAR_VETERINARIOS, [
         texto,
         campo,
         estado,
         limite,
-        desplazamiento
+        desplazamiento,
+        desde,
+        hasta
     ]);
 };
 
 // CONTAR VETERINARIOS
-export const contarVeterinarios = async ({ texto, campo, estado }) => {
+export const contarVeterinarios = async ({ texto, campo, estado, desde = null, hasta = null }) => {
     const filas = await query(CONTAR_VETERINARIOS, [
         texto,
         campo,
-        estado
+        estado,
+        desde,
+        hasta
     ]);
 
     return Number(filas[0].total);

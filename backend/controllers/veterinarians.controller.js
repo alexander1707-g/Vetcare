@@ -23,6 +23,21 @@ const limitarEntero = (valor, valorPorDefecto, minimo, maximo) => {
     return Math.min(Math.max(numero, minimo), maximo);
 };
 
+// Devuelve la fecha AAAA-MM-DD si es real; si no, null (se ignora el filtro).
+const fechaValida = (valor) => {
+    const texto = String(valor ?? '').trim();
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
+        return null;
+    }
+
+    const fecha = new Date(`${texto}T00:00:00Z`);
+
+    return !Number.isNaN(fecha.getTime()) && fecha.toISOString().slice(0, 10) === texto
+        ? texto
+        : null;
+};
+
 // Valida el identificador recibido en la ruta.
 const validarId = (peticion, respuesta) => {
     const texto = peticion.params.id;
@@ -60,7 +75,11 @@ export const obtenerVeterinarios = async (peticion, respuesta) => {
         const limite = limitarEntero(peticion.query.limite, 10, 1, 50);
         const pagina = limitarEntero(peticion.query.pagina, 1, 1, 100000);
 
-        const total = await contarVeterinarios({ texto, campo, estado });
+        // Rango de fechas de la cita (ambos extremos incluidos y opcionales).
+        const desde = fechaValida(peticion.query.desde);
+        const hasta = fechaValida(peticion.query.hasta);
+
+        const total = await contarVeterinarios({ texto, campo, estado, desde, hasta });
 
         const paginas = Math.max(1, Math.ceil(total / limite));
         const paginaActual = Math.min(pagina, paginas);
@@ -71,7 +90,9 @@ export const obtenerVeterinarios = async (peticion, respuesta) => {
             campo,
             estado,
             limite,
-            desplazamiento
+            desplazamiento,
+            desde,
+            hasta
         });
 
         respuesta.json({

@@ -15,6 +15,15 @@ const formularioDeMascota = obtenerElementoPorId('formulario-mascota');
 const panelDelFormularioDeMascota = crearPanelDesplegable({ identificadorDelPanel: 'panel-formulario-mascota' });
 const botonNuevaMascota = obtenerElementoPorId('boton-nueva-mascota');
 
+// Filtro por fecha de nacimiento (rango Desde / Hasta).
+const filtroDeFechasDeMascotas = crearFiltroDeFechas({
+  identificadorDelContenedor: 'mascotas-fechas',
+  identificadorDesde: 'mascotas-fecha-desde',
+  identificadorHasta: 'mascotas-fecha-hasta',
+  identificadorBorrar: 'mascotas-fechas-borrar',
+  alCambiar: () => irAPaginaDeMascotas(1),
+});
+
 // Campos que tienen un mensaje de error propio debajo.
 const camposDeLaMascota = ['name', 'sex', 'client_id', 'breed_id', 'birth_date', 'weight_kg', 'color'];
 
@@ -47,6 +56,7 @@ async function cargarMascotas() {
 function filtrarMascotas() {
   const texto = obtenerElementoPorId('mascotas-buscar').value.trim().toLowerCase();
   const estado = obtenerElementoPorId('mascotas-filtro-estado').value;
+  const { desde, hasta } = filtroDeFechasDeMascotas.obtener();
 
   return todasLasMascotas.filter((mascota) => {
     const coincideConElTexto =
@@ -54,7 +64,13 @@ function filtrarMascotas() {
       mascota.name.toLowerCase().includes(texto) ||
       mascota.client_name.toLowerCase().includes(texto);
     const coincideConElEstado = estado === '' || (estado === 'activas') === mascota.is_active;
-    return coincideConElTexto && coincideConElEstado;
+    // birth_date llega como AAAA-MM-DD, así que se compara como texto.
+    const coincideConLaFecha =
+      (!desde && !hasta) ||
+      (Boolean(mascota.birth_date) &&
+        (!desde || mascota.birth_date >= desde) &&
+        (!hasta || mascota.birth_date <= hasta));
+    return coincideConElTexto && coincideConElEstado && coincideConLaFecha;
   });
 }
 
@@ -367,6 +383,7 @@ obtenerElementoPorId('mascotas-limite').addEventListener('change', () => irAPagi
 obtenerElementoPorId('mascotas-limpiar').addEventListener('click', () => {
   obtenerElementoPorId('mascotas-buscar').value = '';
   obtenerElementoPorId('mascotas-filtro-estado').value = '';
+  filtroDeFechasDeMascotas.limpiar();
   obtenerElementoPorId('mascotas-limite').value = '10';
   irAPaginaDeMascotas(1);
 });

@@ -24,23 +24,57 @@
     <button id="autenticacion-cerrar-sesion" class="boton boton-fantasma" type="button" hidden>Cerrar sesión</button>
   </main>
   <div id="aplicacion" class="disposicion" hidden>
-    <aside class="barra-lateral">
-      <div class="marca">
+    <!-- ============ Barra superior ============ -->
+    <header class="barra-superior">
+      <button id="boton-menu" class="boton-hamburguesa" type="button"
+              aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-lateral">
+        <span class="hamburguesa-lineas" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <img class="barra-superior-logo" src="img/logo-blanco.png" alt="VetCare">
+      <span class="barra-superior-separador" aria-hidden="true"></span>
+      <span class="barra-superior-titulo" id="barra-titulo" aria-live="polite">Mascotas</span>
+      <div class="barra-superior-usuario">
+        <span class="barra-superior-nombre" id="barra-usuario-nombre"></span>
+        <span class="avatar" id="barra-usuario-inicial" aria-hidden="true">V</span>
+      </div>
+    </header>
+
+    <!-- ============ Menú hamburguesa (panel lateral) ============ -->
+    <div class="velo-menu" id="velo-menu" aria-hidden="true"></div>
+    <aside class="barra-lateral" id="menu-lateral" aria-label="Menú principal" inert>
+      <div class="menu-cabecera">
         <img class="marca-logo" src="img/logo-blanco.png" alt="VetCare">
+        <button id="boton-cerrar-menu" class="menu-cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
 
+      <p class="menu-etiqueta">Navegación</p>
       <nav class="navegacion">
-        <button class="elemento-navegacion activo" data-vista="mascotas" type="button">🐶 Mascotas</button>
-        <button class="elemento-navegacion" data-vista="veterinarios" type="button">🩺 Veterinarios y Citas</button>
-        <button class="elemento-navegacion" data-vista="reportes" type="button">📊 Reportes</button>
+        <button class="elemento-navegacion activo" data-vista="mascotas" data-titulo="Mascotas" type="button">
+          <span class="nav-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="10" r="1.8"/><path d="M12 11.5c-2.8 0-5.5 2.8-5.5 5.2 0 1.7 1.4 2.3 2.7 2.3 1 0 1.8-.5 2.8-.5s1.8.5 2.8.5c1.3 0 2.7-.6 2.7-2.3 0-2.4-2.7-5.2-5.5-5.2z"/></svg></span>
+          <span class="nav-texto">Mascotas</span>
+        </button>
+        <button class="elemento-navegacion" data-vista="veterinarios" data-titulo="Veterinarios y Citas" type="button">
+          <span class="nav-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.2v4.2M9.9 15.3h4.2"/></svg></span>
+          <span class="nav-texto">Veterinarios y Citas</span>
+        </button>
+        <button class="elemento-navegacion" data-vista="reportes" data-titulo="Reportes" type="button">
+          <span class="nav-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 19v-7M12 19V5M18.5 19v-4.5"/><path d="M3 21h18"/></svg></span>
+          <span class="nav-texto">Reportes</span>
+        </button>
       </nav>
 
       <div class="sesion-usuario">
-        <div class="usuario-info" id="usuario-info">
-          <strong id="usuario-nombre">Administrador</strong>
-          <small id="usuario-correo"></small>
+        <div class="usuario-tarjeta">
+          <span class="avatar avatar-grande" id="usuario-inicial" aria-hidden="true">V</span>
+          <div class="usuario-info" id="usuario-info">
+            <strong id="usuario-nombre">Administrador</strong>
+            <small id="usuario-correo"></small>
+          </div>
         </div>
-        <button id="boton-cerrar-sesion" class="boton boton-cerrar-sesion" type="button">🚪 Cerrar sesión</button>
+        <button id="boton-cerrar-sesion" class="boton-cerrar-sesion" type="button">
+          <span>Cerrar sesión</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>
+        </button>
       </div>
     </aside>
 
@@ -144,6 +178,18 @@
           <div class="campo-simple expandible">
             <label for="mascotas-buscar">Buscar</label>
             <input id="mascotas-buscar" type="search" placeholder="Nombre de la mascota o del dueño…" autocomplete="off" />
+          </div>
+          <div class="campo-simple filtro-fechas" id="mascotas-fechas">
+            <span class="etiqueta-del-campo" id="mascotas-fechas-etiqueta">Fecha de nacimiento</span>
+            <div class="filtro-fechas-fila">
+              <div class="rango-fechas" role="group" aria-labelledby="mascotas-fechas-etiqueta">
+                <svg class="rango-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+                <input id="mascotas-fecha-desde" class="vacio" type="date" aria-label="Desde">
+                <span class="rango-separador" aria-hidden="true"></span>
+                <input id="mascotas-fecha-hasta" class="vacio" type="date" aria-label="Hasta">
+                <button id="mascotas-fechas-borrar" class="rango-borrar" type="button" aria-label="Quitar filtro de fechas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+              </div>
+            </div>
           </div>
           <div class="campo-simple">
             <label for="mascotas-filtro-estado">Estado</label>
@@ -262,6 +308,23 @@
                 <option value="cliente">Por cliente</option>
               </select>
               <input id="veterinarios-buscar" type="search" placeholder="Nombre del veterinario…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="campo-simple filtro-fechas" id="veterinarios-fechas">
+            <span class="etiqueta-del-campo" id="veterinarios-fechas-etiqueta">Fecha de la cita</span>
+            <div class="filtro-fechas-fila">
+              <div class="rango-fechas" role="group" aria-labelledby="veterinarios-fechas-etiqueta">
+                <svg class="rango-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+                <input id="veterinarios-fecha-desde" class="vacio" type="date" aria-label="Desde">
+                <span class="rango-separador" aria-hidden="true"></span>
+                <input id="veterinarios-fecha-hasta" class="vacio" type="date" aria-label="Hasta">
+                <button id="veterinarios-fechas-borrar" class="rango-borrar" type="button" aria-label="Quitar filtro de fechas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+              </div>
+            <div class="atajos-fecha" role="group" aria-label="Atajos de fecha">
+              <button type="button" data-atajo="hoy" aria-pressed="false">Hoy</button>
+              <button type="button" data-atajo="semana" aria-pressed="false">Esta semana</button>
+              <button type="button" data-atajo="mes" aria-pressed="false">Este mes</button>
+            </div>
             </div>
           </div>
           <div class="campo-simple">
