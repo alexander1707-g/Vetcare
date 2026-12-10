@@ -25,7 +25,8 @@ function construirCamposDelFormulario(prefijo) {
       <div class="campo-formulario" id="${prefijo}-${campo.nombre}-contenedor">
         <label for="${prefijo}-${campo.nombre}">${campo.etiqueta} <span class="requerido" aria-hidden="true">*</span></label>
         <input id="${prefijo}-${campo.nombre}" name="${campo.nombre}" type="${campo.tipo}" aria-required="true"
-               placeholder="${campo.marcadorDePosicion}" autocomplete="${campo.autocompletar}">
+               placeholder="${campo.marcadorDePosicion}" autocomplete="${campo.autocompletar}"
+               ${prefijo === 'editar' && campo.nombre === 'document_number' ? 'disabled title="El documento no se puede modificar al editar"' : ''}>
         <p class="campo-error" id="${prefijo}-${campo.nombre}-error" role="alert"></p>
       </div>`
     )

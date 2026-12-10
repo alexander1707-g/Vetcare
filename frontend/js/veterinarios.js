@@ -55,11 +55,14 @@ function construirFilaDeVeterinario(veterinario) {
       <td>
         <div class="celda-de-acciones">
           <button type="button" class="boton boton-pequeno boton-secundario"
-                  data-accion="editar" data-identificador="${veterinario.id}">✏️ Editar</button>
+                  data-accion="editar" data-identificador="${veterinario.id}"
+                  title="Editar" aria-label="Editar a ${escaparHtml(nombreCompleto)}">✏️</button>
           <button type="button" class="boton boton-pequeno ${estaActivo ? 'boton-peligro' : 'boton-exito'}"
                   data-accion="${estaActivo ? 'desactivar' : 'activar'}"
                   data-identificador="${veterinario.id}"
-                  data-nombre="${escaparHtml(nombreCompleto)}">${estaActivo ? '🚫 Desactivar' : '✅ Activar'}</button>
+                  data-nombre="${escaparHtml(nombreCompleto)}"
+                  title="${estaActivo ? 'Desactivar' : 'Activar'}"
+                  aria-label="${estaActivo ? 'Desactivar' : 'Activar'} a ${escaparHtml(nombreCompleto)}">${estaActivo ? '🗑️' : '✅ Activar'}</button>
         </div>
       </td>
     </tr>`;
@@ -183,7 +186,7 @@ obtenerElementoPorId('veterinarios-cuerpo').addEventListener('click', (evento) =
 function pedirConfirmacion({ debeActivarse, nombreCompleto }) {
   const dialogo = obtenerElementoPorId('dialogo-confirmacion');
   dialogo.className = `dialogo-confirmacion ${debeActivarse ? 'exito' : 'peligro'}`;
-  obtenerElementoPorId('dialogo-icono').textContent = debeActivarse ? '✅' : '🚫';
+  obtenerElementoPorId('dialogo-icono').textContent = debeActivarse ? '✅' : '🗑️';
   obtenerElementoPorId('dialogo-titulo').textContent = `¿${debeActivarse ? 'Activar' : 'Desactivar'} a ${nombreCompleto}?`;
   obtenerElementoPorId('dialogo-texto').textContent = debeActivarse
     ? 'Volverá a figurar como veterinario activo.'

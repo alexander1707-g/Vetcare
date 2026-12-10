@@ -32,7 +32,7 @@ async function cargarMascotas() {
 
   try {
     const contenidoJson = exigirRespuestaCorrecta(await pedirALaApi('/api/mascotas'));
-    todasLasMascotas = contenidoJson.data;
+    todasLasMascotas = [...contenidoJson.data].sort((a, b) => b.id - a.id); // las nuevas arriba
     dibujarMascotas();
   } catch (error) {
     obtenerElementoPorId('mascotas-tabla').hidden = true;
@@ -82,9 +82,11 @@ function construirFilaDeMascota(mascota) {
       <td>
         <div class="celda-de-acciones">
           <button type="button" class="boton boton-pequeno boton-secundario"
-                  data-accion="editar" data-identificador="${mascota.id}">✏️ Editar</button>
+                  data-accion="editar" data-identificador="${mascota.id}"
+                  title="Editar" aria-label="Editar a ${escaparHtml(mascota.name)}">✏️</button>
           <button type="button" class="boton boton-pequeno boton-peligro"
-                  data-accion="eliminar" data-identificador="${mascota.id}">🗑️ Eliminar</button>
+                  data-accion="eliminar" data-identificador="${mascota.id}"
+                  title="Eliminar" aria-label="Eliminar a ${escaparHtml(mascota.name)}">🗑️</button>
         </div>
       </td>
     </tr>`;
@@ -162,6 +164,15 @@ function cerrarFormularioDeMascota() {
   idDeLaMascotaEnEdicion = null;
 }
 
+// Bloquea (o libera) los campos de ID del dueño y de la raza.
+function establecerCamposDeIdBloqueados(bloqueados) {
+  ['client_id', 'breed_id'].forEach((nombre) => {
+    const campo = obtenerElementoPorId(`mascota-${nombre}`);
+    campo.disabled = bloqueados;
+    campo.title = bloqueados ? 'Este dato no se puede modificar al editar' : '';
+  });
+}
+
 // Prepara el formulario vacío para CREAR una mascota.
 function iniciarCreacionDeMascota() {
   idDeLaMascotaEnEdicion = null;
@@ -169,6 +180,7 @@ function iniciarCreacionDeMascota() {
   limpiarErroresDeMascota();
   actualizarTextoDelInterruptor();
   obtenerElementoPorId('mascota-birth_date').max = obtenerFechaActualComoTexto(); // no permite fechas futuras
+  establecerCamposDeIdBloqueados(false);
 
   obtenerElementoPorId('panel-formulario-mascota').classList.remove('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = '➕ Registrar nueva mascota';
@@ -194,6 +206,7 @@ function iniciarEdicionDeMascota(identificador) {
   obtenerElementoPorId('mascota-color').value = mascota.color || '';
   obtenerElementoPorId('mascota-is_active').checked = mascota.is_active;
   actualizarTextoDelInterruptor();
+  establecerCamposDeIdBloqueados(true); // al editar no se pueden cambiar los IDs
 
   obtenerElementoPorId('panel-formulario-mascota').classList.add('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = `✏️ Editando a ${mascota.name}`;
