@@ -369,6 +369,7 @@ body.menu-abierto { overflow: hidden; }
   .barra-de-herramientas .rango-fechas input[type="date"] { flex: 1; width: auto; min-width: 0; }
 }
 
+<<<<<<< HEAD
 /* Calendario desplegable (día / semana / mes) */
 .calendario { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
 .calendario button, .calendario select { font: inherit; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; cursor: pointer; }
@@ -389,3 +390,27 @@ body.menu-abierto { overflow: hidden; }
 .calendario-meses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .calendario-meses button { padding: 10px 0; }
 .calendario button.activo { background: #2563eb; border-color: #2563eb; color: #fff; }
+=======
+/* Calendario desplegable (día / semana / mes), compacto y al lado del buscador */
+.calendario { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.calendario button, .calendario select { font: inherit; font-size: .8rem; border: 1px solid #cbd2d9; border-radius: 7px; background: #fff; color: #1f2933; cursor: pointer; }
+.calendario button:hover:not(:disabled) { border-color: #2563eb; }
+.calendario button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+.calendario button:disabled { opacity: .5; cursor: default; }
+.calendario .calendario-abrir { height: 40px; padding: 0 12px; font-size: .85rem; white-space: nowrap; }
+.calendario-panel { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; display: flex; flex-direction: column; gap: 6px; width: 232px; padding: 8px; background: #fff; border: 1px solid #cbd2d9; border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, .16); }
+.calendario-panel[hidden] { display: none; }
+.calendario-modos, .calendario-meses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.calendario-modos button { padding: 3px 0; }
+.calendario-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: .8rem; }
+.calendario-cabecera button, .calendario-cabecera select { padding: 2px 8px; }
+.calendario-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; text-align: center; }
+.calendario-dias span { font-size: .68rem; color: #7b8794; }
+.calendario .calendario-dias button { padding: 3px 0; border-color: transparent; }
+.calendario .calendario-dias button.hoy { border-color: #93b4f5; }
+.calendario .calendario-meses button { padding: 5px 0; font-size: .75rem; }
+.calendario .calendario-quitar { padding: 4px; }
+.calendario button.activo { background: #2563eb; border-color: #2563eb; color: #fff; }
+@media (max-width: 640px) { .calendario-panel { right: auto; left: 0; } }
+.calendario .etiqueta-del-campo { font-size: .8rem; font-weight: 600; color: #52606d; }
+>>>>>>> f05d98a ( espero este si sea)
