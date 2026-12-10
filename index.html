@@ -129,8 +129,10 @@
                 </div>
 
                 <div class="campo-formulario" id="mascota-breed_id-contenedor">
-                  <label for="mascota-breed_id">ID de la raza <span class="requerido" aria-hidden="true">*</span></label>
-                  <input id="mascota-breed_id" name="breed_id" type="number" min="1" step="1" placeholder="Ej. 1">
+                  <label for="mascota-breed_id">Raza <span class="requerido" aria-hidden="true">*</span></label>
+                  <select id="mascota-breed_id" name="breed_id">
+                    <option value="">Cargando razas…</option>
+                  </select>
                   <p class="campo-error" id="mascota-breed_id-error" role="alert"></p>
                 </div>
 
@@ -180,14 +182,19 @@
             <input id="mascotas-buscar" type="search" placeholder="Nombre de la mascota o del dueño…" autocomplete="off" />
           </div>
           <div class="campo-simple filtro-fechas" id="mascotas-fechas">
-            <span class="etiqueta-del-campo" id="mascotas-fechas-etiqueta">Fecha de nacimiento</span>
-            <div class="filtro-fechas-fila">
-              <div class="rango-fechas" role="group" aria-labelledby="mascotas-fechas-etiqueta">
-                <svg class="rango-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-                <input id="mascotas-fecha-desde" class="vacio" type="date" aria-label="Desde">
-                <span class="rango-separador" aria-hidden="true"></span>
-                <input id="mascotas-fecha-hasta" class="vacio" type="date" aria-label="Hasta">
-                <button id="mascotas-fechas-borrar" class="rango-borrar" type="button" aria-label="Quitar filtro de fechas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+            <span class="etiqueta-del-campo">Fecha</span>
+            <button class="filtro-fechas-boton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filtrar por fecha de nacimiento" title="Filtrar por fecha de nacimiento">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+              <span class="filtro-fechas-punto" aria-hidden="true" hidden></span>
+            </button>
+            <div class="filtro-fechas-panel" role="dialog" aria-label="Filtrar por fecha de nacimiento" hidden>
+              <div class="filtro-fechas-encabezado">
+                <span class="filtro-fechas-titulo">Fecha de nacimiento</span>
+                <button id="mascotas-fechas-borrar" class="filtro-fechas-quitar" type="button" hidden>Quitar</button>
+              </div>
+              <div class="filtro-fechas-campos">
+                <label>Desde<input id="mascotas-fecha-desde" class="vacio" type="date"></label>
+                <label>Hasta<input id="mascotas-fecha-hasta" class="vacio" type="date"></label>
               </div>
             </div>
           </div>
@@ -311,20 +318,25 @@
             </div>
           </div>
           <div class="campo-simple filtro-fechas" id="veterinarios-fechas">
-            <span class="etiqueta-del-campo" id="veterinarios-fechas-etiqueta">Fecha de la cita</span>
-            <div class="filtro-fechas-fila">
-              <div class="rango-fechas" role="group" aria-labelledby="veterinarios-fechas-etiqueta">
-                <svg class="rango-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-                <input id="veterinarios-fecha-desde" class="vacio" type="date" aria-label="Desde">
-                <span class="rango-separador" aria-hidden="true"></span>
-                <input id="veterinarios-fecha-hasta" class="vacio" type="date" aria-label="Hasta">
-                <button id="veterinarios-fechas-borrar" class="rango-borrar" type="button" aria-label="Quitar filtro de fechas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+            <span class="etiqueta-del-campo">Fecha</span>
+            <button class="filtro-fechas-boton" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filtrar por fecha de la cita" title="Filtrar por fecha de la cita">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+              <span class="filtro-fechas-punto" aria-hidden="true" hidden></span>
+            </button>
+            <div class="filtro-fechas-panel" role="dialog" aria-label="Filtrar por fecha de la cita" hidden>
+              <div class="filtro-fechas-encabezado">
+                <span class="filtro-fechas-titulo">Fecha de la cita</span>
+                <button id="veterinarios-fechas-borrar" class="filtro-fechas-quitar" type="button" hidden>Quitar</button>
               </div>
             <div class="atajos-fecha" role="group" aria-label="Atajos de fecha">
               <button type="button" data-atajo="hoy" aria-pressed="false">Hoy</button>
-              <button type="button" data-atajo="semana" aria-pressed="false">Esta semana</button>
-              <button type="button" data-atajo="mes" aria-pressed="false">Este mes</button>
+              <button type="button" data-atajo="semana" aria-pressed="false">Semana</button>
+              <button type="button" data-atajo="mes" aria-pressed="false">Mes</button>
             </div>
+              <div class="filtro-fechas-campos">
+                <label>Desde<input id="veterinarios-fecha-desde" class="vacio" type="date"></label>
+                <label>Hasta<input id="veterinarios-fecha-hasta" class="vacio" type="date"></label>
+              </div>
             </div>
           </div>
           <div class="campo-simple">
