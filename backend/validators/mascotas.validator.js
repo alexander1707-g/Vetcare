@@ -38,7 +38,9 @@ const esFechaReal = (texto) => {
 /**
  * Valida y limpia los datos que llegan en el cuerpo de un POST o un PUT de mascotas.
  *
- * Obligatorios: name, client_id, species, breed y sex.
+ * Obligatorios: name, client_id, sex y la raza. La raza se indica de una de dos formas:
+ *   - breed_id: id de una raza que ya existe (lo que envía el formulario), o
+ *   - species + breed: nombres en texto (se crean si todavía no existen).
  * Opcionales: birth_date (AAAA-MM-DD), weight_kg, color e is_active.
  * Los opcionales que no lleguen quedan en null. Con is_active en null, al crear la
  * mascota queda activa y al actualizar conserva su valor actual.
@@ -64,14 +66,22 @@ export const validarMascota = (body) => {
   const client_id = aEnteroPositivo(body.client_id);
   if (client_id === null) errores.push('client_id es obligatorio y debe ser un entero positivo');
 
-  const species = typeof body.species === 'string' ? body.species.trim() : '';
-  if (!species || species.length > 40) {
-    errores.push('species es obligatorio y debe ser un texto de máximo 40 caracteres');
-  }
-
-  const breed = typeof body.breed === 'string' ? body.breed.trim() : '';
-  if (!breed || breed.length > 60) {
-    errores.push('breed es obligatorio y debe ser un texto de máximo 60 caracteres');
+  // Raza: por id (breed_id) o por nombres (species + breed). Si llega breed_id, manda el id.
+  let breed_id = null;
+  let species = '';
+  let breed = '';
+  if (!estaVacio(body.breed_id)) {
+    breed_id = aEnteroPositivo(body.breed_id);
+    if (breed_id === null) errores.push('breed_id debe ser un entero positivo');
+  } else {
+    species = typeof body.species === 'string' ? body.species.trim() : '';
+    if (!species || species.length > 40) {
+      errores.push('species es obligatorio y debe ser un texto de máximo 40 caracteres (o envía breed_id)');
+    }
+    breed = typeof body.breed === 'string' ? body.breed.trim() : '';
+    if (!breed || breed.length > 60) {
+      errores.push('breed es obligatorio y debe ser un texto de máximo 60 caracteres (o envía breed_id)');
+    }
   }
 
   const sex = body.sex;
@@ -126,7 +136,7 @@ export const validarMascota = (body) => {
 
   return {
     errores,
-    datos: { client_id, species, breed, name, sex, birth_date, weight_kg, color, is_active },
+    datos: { client_id, breed_id, species, breed, name, sex, birth_date, weight_kg, color, is_active },
   };
 };
 

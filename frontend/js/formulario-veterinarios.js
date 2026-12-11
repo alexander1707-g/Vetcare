@@ -217,7 +217,7 @@ obtenerElementoPorId('formulario-crear').addEventListener('submit', async (event
     mostrarNotificacion(contenidoJson.mensaje || 'Veterinario creado correctamente');
     reiniciarFormularioDeCrear();
     panelDelFormularioDeCrear.cerrar();
-    cargarVeterinarios(1);
+    mostrarVeterinariosDesdeElPrincipio(); // el nuevo queda en la primera fila
     cargarEstadisticasDeVeterinarios();
   } catch (error) {
     if (error.erroresPorCampo) {

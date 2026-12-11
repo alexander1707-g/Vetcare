@@ -9,41 +9,31 @@ import {
     EDITAR_VETERINARIO,
     DESACTIVAR_VETERINARIO,
     ACTIVAR_VETERINARIO,
-    LISTAR_ESPECIALIDADES
+    LISTAR_ESPECIALIDADES,
+    RESUMEN_VETERINARIOS,
+    VETERINARIOS_POR_ESPECIALIDAD
 } from '../queries/veterinarians.queries.js';
 
 // LISTAR VETERINARIOS
-export const listarVeterinarios = ({
-    texto,
-    campo,
-    estado,
-    limite,
-    desplazamiento,
-    desde = null,
-    hasta = null
-}) => {
-    return query(LISTAR_VETERINARIOS, [
-        texto,
-        campo,
-        estado,
-        limite,
-        desplazamiento,
-        desde,
-        hasta
-    ]);
+export const listarVeterinarios = ({ texto, estado, limite, desplazamiento }) => {
+    return query(LISTAR_VETERINARIOS, [texto, estado, limite, desplazamiento]);
 };
 
 // CONTAR VETERINARIOS
-export const contarVeterinarios = async ({ texto, campo, estado, desde = null, hasta = null }) => {
-    const filas = await query(CONTAR_VETERINARIOS, [
-        texto,
-        campo,
-        estado,
-        desde,
-        hasta
-    ]);
+export const contarVeterinarios = async ({ texto, estado }) => {
+    const filas = await query(CONTAR_VETERINARIOS, [texto, estado]);
 
     return Number(filas[0].total);
+};
+
+// RESUMEN PARA LAS ESTADÍSTICAS (totales y veterinarios por especialidad)
+export const resumirVeterinarios = async () => {
+    const [[totales], porEspecialidad] = await Promise.all([
+        query(RESUMEN_VETERINARIOS),
+        query(VETERINARIOS_POR_ESPECIALIDAD)
+    ]);
+
+    return { ...totales, por_especialidad: porEspecialidad };
 };
 
 // OBTENER VETERINARIO POR ID

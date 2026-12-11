@@ -1,4 +1,19 @@
- // 1. LISTAR VETERINARIOS CON SUS CITAS
+ // Condición común del listado y del conteo: búsqueda por texto y por estado.
+ //   $1 = texto (vacío = sin filtro), $2 = estado (true / false / null = todos)
+ const FILTRO_VETERINARIOS = `
+ WHERE (
+     $1::text = ''
+     OR CONCAT_WS(' ', T1.first_name, T1.last_name) ILIKE '%' || $1::text || '%'
+     OR T1.document_number ILIKE '%' || $1::text || '%'
+     OR T1.professional_card ILIKE '%' || $1::text || '%'
+     OR T1.email ILIKE '%' || $1::text || '%'
+     OR T2.name ILIKE '%' || $1::text || '%'
+ )
+ AND ($2::boolean IS NULL OR T1.is_active = $2)
+ `;
+
+ // 1. LISTAR VETERINARIOS (uno por fila, el más reciente primero)
+ //   $1 = texto, $2 = estado, $3 = límite, $4 = desplazamiento
  export const LISTAR_VETERINARIOS = `
  SELECT
      T1.id AS id,
@@ -11,70 +26,20 @@
      T1.email AS email,
      TO_CHAR(T1.hire_date, 'YYYY-MM-DD') AS hire_date,
      T1.is_active AS is_active,
-
-     T2.name AS specialty,
-
-     T3.id AS appointment_id,
-     T3.scheduled_at AS scheduled_at,
-     T3.reason AS reason,
-     T3.status AS appointment_status,
-
-     T4.id AS pet_id,
-     T4.name AS pet_name,
-
-     T5.id AS client_id,
-     T5.first_name AS client_first_name,
-     T5.last_name AS client_last_name,
-     T5.phone AS client_phone
+     T2.name AS specialty
 
  FROM vetcare.veterinarians AS T1
 
  INNER JOIN vetcare.specialties AS T2
      ON T1.specialty_id = T2.id
+ ${FILTRO_VETERINARIOS}
+ ORDER BY T1.id DESC
 
- LEFT JOIN vetcare.appointments AS T3
-     ON T1.id = T3.veterinarian_id
-
- LEFT JOIN vetcare.pets AS T4
-     ON T3.pet_id = T4.id
-
- LEFT JOIN vetcare.clients AS T5
-     ON T4.client_id = T5.id
-
- WHERE (
-     $1::text = ''
-     OR (
-         $2::text = 'cliente'
-         AND CONCAT_WS(' ', T5.first_name, T5.last_name)
-             ILIKE '%' || $1::text || '%'
-     )
-     OR (
-         $2::text = 'veterinario'
-         AND (
-             CONCAT_WS(' ', T1.first_name, T1.last_name)
-                 ILIKE '%' || $1::text || '%'
-             OR T1.document_number ILIKE '%' || $1::text || '%'
-             OR T1.professional_card ILIKE '%' || $1::text || '%'
-         )
-     )
- )
-
- AND ($3::boolean IS NULL OR T1.is_active = $3)
-
- AND ($6::date IS NULL OR T3.scheduled_at >= $6::date)
- AND ($7::date IS NULL OR T3.scheduled_at < $7::date + 1)
-
- ORDER BY
-     T1.last_name ASC,
-     T1.first_name ASC,
-     T3.scheduled_at DESC,
-     T3.id DESC
-
- LIMIT $4 OFFSET $5
+ LIMIT $3 OFFSET $4
  `;
 
 
- // 1b. CONTAR FILAS DEL LISTADO
+ // 1b. CONTAR VETERINARIOS DEL LISTADO ($1 = texto, $2 = estado)
  export const CONTAR_VETERINARIOS = `
  SELECT
      COUNT(*) AS total
@@ -83,38 +48,36 @@
 
  INNER JOIN vetcare.specialties AS T2
      ON T1.specialty_id = T2.id
+ ${FILTRO_VETERINARIOS}
+ `;
 
- LEFT JOIN vetcare.appointments AS T3
-     ON T1.id = T3.veterinarian_id
 
- LEFT JOIN vetcare.pets AS T4
-     ON T3.pet_id = T4.id
+ // 1c. RESUMEN PARA LAS ESTADÍSTICAS (sin parámetros)
+ export const RESUMEN_VETERINARIOS = `
+ SELECT
+     COUNT(*)::int AS total,
+     COUNT(*) FILTER (WHERE T1.is_active)::int AS activos,
+     COUNT(*) FILTER (WHERE NOT T1.is_active)::int AS inactivos,
+     COUNT(DISTINCT T1.specialty_id)::int AS especialidades,
+     EXTRACT(YEAR FROM MIN(T1.hire_date))::int AS primer_anio
 
- LEFT JOIN vetcare.clients AS T5
-     ON T4.client_id = T5.id
+ FROM vetcare.veterinarians AS T1
+ `;
 
- WHERE (
-     $1::text = ''
-     OR (
-         $2::text = 'cliente'
-         AND CONCAT_WS(' ', T5.first_name, T5.last_name)
-             ILIKE '%' || $1::text || '%'
-     )
-     OR (
-         $2::text = 'veterinario'
-         AND (
-             CONCAT_WS(' ', T1.first_name, T1.last_name)
-                 ILIKE '%' || $1::text || '%'
-             OR T1.document_number ILIKE '%' || $1::text || '%'
-             OR T1.professional_card ILIKE '%' || $1::text || '%'
-         )
-     )
- )
+ // 1d. VETERINARIOS POR ESPECIALIDAD (para el gráfico de barras)
+ export const VETERINARIOS_POR_ESPECIALIDAD = `
+ SELECT
+     T2.name AS specialty,
+     COUNT(*)::int AS total
 
- AND ($3::boolean IS NULL OR T1.is_active = $3)
+ FROM vetcare.veterinarians AS T1
 
- AND ($4::date IS NULL OR T3.scheduled_at >= $4::date)
- AND ($5::date IS NULL OR T3.scheduled_at < $5::date + 1)
+ INNER JOIN vetcare.specialties AS T2
+     ON T1.specialty_id = T2.id
+
+ GROUP BY T2.id, T2.name
+
+ ORDER BY total DESC, T2.name ASC
  `;
 
 

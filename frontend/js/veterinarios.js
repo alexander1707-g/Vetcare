@@ -1,6 +1,7 @@
 /* =====================================================================
-   VetCare - Vista: Veterinarios y Citas
+   VetCare - Vista: Veterinarios
    Listado, búsqueda, paginación, activar/desactivar y diálogo de confirmación.
+   Los más recientes aparecen primero (el servidor ordena por id descendente).
    ===================================================================== */
 
 let vistaDeVeterinariosYaCargada = false;
@@ -26,42 +27,36 @@ async function cambiarEstadoDelVeterinario(identificador, nombreCompleto, debeAc
 }
 
 /* ---------------------------------------------------------------------
-   Vista 2: Listado de veterinarios y citas
+   Vista 2: Listado de veterinarios
    GET /api/veterinarios con paginación en el servidor.
    --------------------------------------------------------------------- */
 let paginaActual = 1;
 let totalDePaginas = 1;
 let numeroDeUltimaPeticion = 0; // descarta respuestas viejas si el usuario sigue escribiendo
 
-// Filtro por fecha de la cita (rango Desde / Hasta con atajos).
-const filtroDeFechasDeVeterinarios = crearFiltroDeFechas({
-  identificadorDelContenedor: 'veterinarios-fechas',
-  identificadorDesde: 'veterinarios-fecha-desde',
-  identificadorHasta: 'veterinarios-fecha-hasta',
-  identificadorBorrar: 'veterinarios-fechas-borrar',
-  alCambiar: () => cargarVeterinarios(1),
-});
+// "2024-03-15" -> "15/03/2024" (se parte el texto para evitar problemas de zona horaria).
+function formatearFechaDeContratacion(fecha) {
+  if (!fecha) return '—';
+  const [anio, mes, dia] = fecha.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
 
 function construirFilaDeVeterinario(veterinario) {
-  const sinCita = veterinario.appointment_id == null;
-  const claseDelEstadoDeLaCita =
-    { Programada: 'activo', Completada: 'activo', Cancelada: 'inactivo' }[veterinario.appointment_status] || '';
   const estaActivo = Boolean(veterinario.is_active);
   const nombreCompleto = `${veterinario.first_name} ${veterinario.last_name}`;
 
   return `
     <tr>
+      <td>${veterinario.id}</td>
       <td>
         <strong>${escaparHtml(nombreCompleto)}</strong><br>
-        <span class="texto-tenue texto-pequeno">Tarj. ${escaparHtml(veterinario.professional_card)}</span><br>
-        <span class="etiqueta-de-estado ${estaActivo ? 'activo' : 'inactivo'}">${estaActivo ? 'Activo' : 'Inactivo'}</span>
+        <span class="texto-tenue texto-pequeno">Tarj. ${escaparHtml(veterinario.professional_card)}</span>
       </td>
+      <td>${escaparHtml(veterinario.document_number)}</td>
       <td>${escaparHtml(veterinario.specialty)}</td>
-      <td>${sinCita ? '<span class="texto-tenue">Sin citas</span>' : escaparHtml(formatearFechaDeLaCita(veterinario.scheduled_at))}</td>
-      <td>${sinCita ? '—' : escaparHtml(veterinario.pet_name)}</td>
-      <td>${sinCita ? '—' : `${escaparHtml(veterinario.client_first_name)} ${escaparHtml(veterinario.client_last_name)}<br><span class="texto-tenue texto-pequeno">${escaparHtml(veterinario.client_phone)}</span>`}</td>
-      <td>${sinCita ? '—' : escaparHtml(veterinario.reason)}</td>
-      <td>${sinCita ? '—' : `<span class="etiqueta-de-estado ${claseDelEstadoDeLaCita}">${escaparHtml(veterinario.appointment_status)}</span>`}</td>
+      <td>${escaparHtml(veterinario.phone)}<br><span class="texto-tenue texto-pequeno">${escaparHtml(veterinario.email)}</span></td>
+      <td>${escaparHtml(formatearFechaDeContratacion(veterinario.hire_date))}</td>
+      <td><span class="etiqueta-de-estado ${estaActivo ? 'activo' : 'inactivo'}">${estaActivo ? 'Activo' : 'Inactivo'}</span></td>
       <td>
         <div class="celda-de-acciones">
           <button type="button" class="boton boton-pequeno boton-secundario"
@@ -91,14 +86,9 @@ async function cargarVeterinarios(pagina = 1) {
   mensajeDeEstado.className = 'texto-tenue';
   mensajeDeEstado.textContent = 'Cargando veterinarios… (si el backend estaba dormido puede tardar ~50 s)';
 
-  const { desde, hasta } = filtroDeFechasDeVeterinarios.obtener();
-
   try {
     const parametros = new URLSearchParams({
       q: textoDeBusqueda,
-      desde,
-      hasta,
-      campo: obtenerElementoPorId('veterinarios-campo').value,
       estado: obtenerElementoPorId('veterinarios-filtro-estado').value,
       limite: obtenerElementoPorId('veterinarios-limite').value,
       pagina,
@@ -115,11 +105,10 @@ async function cargarVeterinarios(pagina = 1) {
       tabla.hidden = true;
       obtenerElementoPorId('veterinarios-contador').hidden = true;
       obtenerElementoPorId('veterinarios-paginacion').hidden = true;
+      mensajeDeEstado.className = 'texto-tenue';
       mensajeDeEstado.textContent = textoDeBusqueda
-        ? `Sin resultados para "${textoDeBusqueda}" en ${obtenerElementoPorId('veterinarios-campo').value === 'cliente' ? 'clientes' : 'veterinarios'}.`
-        : (desde || hasta)
-          ? 'No hay citas en el rango de fechas elegido.'
-          : 'No hay veterinarios ni citas registradas.';
+        ? `Sin resultados para "${textoDeBusqueda}".`
+        : 'No hay veterinarios registrados.';
       return;
     }
 
@@ -131,7 +120,7 @@ async function cargarVeterinarios(pagina = 1) {
     const ultimaFilaMostrada = primeraFilaMostrada + contenidoJson.data.length - 1;
     const contador = obtenerElementoPorId('veterinarios-contador');
     contador.hidden = false;
-    contador.textContent = `Mostrando ${primeraFilaMostrada}–${ultimaFilaMostrada} de ${contenidoJson.total} filas`;
+    contador.textContent = `Mostrando ${primeraFilaMostrada}–${ultimaFilaMostrada} de ${contenidoJson.total} veterinarios`;
 
     obtenerElementoPorId('veterinarios-paginacion').hidden = contenidoJson.paginas <= 1;
     obtenerElementoPorId('veterinarios-informacion-de-pagina').textContent = `Página ${contenidoJson.pagina} de ${contenidoJson.paginas}`;
@@ -140,11 +129,22 @@ async function cargarVeterinarios(pagina = 1) {
   } catch (error) {
     if (numeroDeEstaPeticion !== numeroDeUltimaPeticion) return;
     tabla.hidden = true;
+    obtenerElementoPorId('veterinarios-contador').hidden = true;
+    obtenerElementoPorId('veterinarios-paginacion').hidden = true;
+    mensajeDeEstado.hidden = false;
     mensajeDeEstado.className = 'mensaje-de-error';
     mensajeDeEstado.textContent = `No se pudo cargar: ${error.message}. (¿URL correcta en js/config.js? ¿CORS? ¿backend encendido?)`;
   } finally {
     if (numeroDeEstaPeticion === numeroDeUltimaPeticion) botonActualizar.disabled = false;
   }
+}
+
+// Quita la búsqueda y el filtro de estado para que un veterinario recién creado
+// siempre se vea en la primera fila de la primera página.
+function mostrarVeterinariosDesdeElPrincipio() {
+  obtenerElementoPorId('veterinarios-buscar').value = '';
+  obtenerElementoPorId('veterinarios-filtro-estado').value = '';
+  cargarVeterinarios(1);
 }
 
 /* ---------------------------------------------------------------------
@@ -169,22 +169,13 @@ obtenerElementoPorId('veterinarios-buscar').addEventListener('input', () => {
   temporizadorDeBusqueda = setTimeout(() => cargarVeterinarios(1), 300); // espera a que termine de escribir
 });
 
-obtenerElementoPorId('veterinarios-campo').addEventListener('change', () => {
-  obtenerElementoPorId('veterinarios-buscar').placeholder =
-    obtenerElementoPorId('veterinarios-campo').value === 'cliente' ? 'Nombre del cliente…' : 'Nombre del veterinario…';
-  cargarVeterinarios(1);
-});
-
 obtenerElementoPorId('veterinarios-filtro-estado').addEventListener('change', () => cargarVeterinarios(1));
 obtenerElementoPorId('veterinarios-limite').addEventListener('change', () => cargarVeterinarios(1));
 
 obtenerElementoPorId('veterinarios-limpiar').addEventListener('click', () => {
   obtenerElementoPorId('veterinarios-buscar').value = '';
-  obtenerElementoPorId('veterinarios-campo').value = 'veterinario';
   obtenerElementoPorId('veterinarios-filtro-estado').value = '';
-  filtroDeFechasDeVeterinarios.limpiar();
   obtenerElementoPorId('veterinarios-limite').value = '10';
-  obtenerElementoPorId('veterinarios-buscar').placeholder = 'Nombre del veterinario…';
   cargarVeterinarios(1);
 });
 
@@ -217,7 +208,7 @@ function pedirConfirmacion({ debeActivarse, nombreCompleto }) {
   obtenerElementoPorId('dialogo-titulo').textContent = `¿${debeActivarse ? 'Activar' : 'Desactivar'} a ${nombreCompleto}?`;
   obtenerElementoPorId('dialogo-texto').textContent = debeActivarse
     ? 'Volverá a figurar como veterinario activo.'
-    : 'No se borra: conserva sus citas y vacunaciones. Solo deja de figurar como activo y podrás activarlo cuando quieras.';
+    : 'No se borra: conserva su información. Solo deja de figurar como activo y podrás activarlo cuando quieras.';
   const botonConfirmar = obtenerElementoPorId('dialogo-confirmar');
   botonConfirmar.textContent = debeActivarse ? 'Sí, activar' : 'Sí, desactivar';
   botonConfirmar.className = `boton ${debeActivarse ? 'boton-exito' : 'boton-peligro'}`;

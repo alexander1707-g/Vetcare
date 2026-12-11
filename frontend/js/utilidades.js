@@ -24,9 +24,6 @@ function obtenerFechaActualComoTexto() {
   return `${anio}-${mes}-${dia}`;
 }
 
-const formatearFechaDeLaCita = (fecha) =>
-  fecha ? new Date(fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
-
 /* ---------------------------------------------------------------------
    Notificaciones (mensajes de éxito y de error)
    --------------------------------------------------------------------- */

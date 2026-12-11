@@ -54,9 +54,9 @@
           <span class="nav-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="10" r="1.8"/><path d="M12 11.5c-2.8 0-5.5 2.8-5.5 5.2 0 1.7 1.4 2.3 2.7 2.3 1 0 1.8-.5 2.8-.5s1.8.5 2.8.5c1.3 0 2.7-.6 2.7-2.3 0-2.4-2.7-5.2-5.5-5.2z"/></svg></span>
           <span class="nav-texto">Mascotas</span>
         </button>
-        <button class="elemento-navegacion" data-vista="veterinarios" data-titulo="Veterinarios y Citas" type="button">
+        <button class="elemento-navegacion" data-vista="veterinarios" data-titulo="Veterinarios" type="button">
           <span class="nav-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.2v4.2M9.9 15.3h4.2"/></svg></span>
-          <span class="nav-texto">Veterinarios y Citas</span>
+          <span class="nav-texto">Veterinarios</span>
         </button>
         <button class="elemento-navegacion" data-vista="reportes" data-titulo="Reportes" type="button">
           <span class="nav-icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 19v-7M12 19V5M18.5 19v-4.5"/><path d="M3 21h18"/></svg></span>
@@ -268,7 +268,7 @@
       <section class="vista" id="vista-veterinarios" hidden>
         <header class="encabezado-de-vista">
           <div>
-            <h1>🩺 Veterinarios y Citas</h1>
+            <h1>🩺 Veterinarios</h1>
           </div>
           <div class="grupo-de-acciones">
             <button id="boton-alternar-formulario-crear" class="boton boton-primario" type="button"
@@ -317,7 +317,7 @@
         </div>
 
         <!-- ---------- Estadísticas (pestaña plegable) ---------- -->
-        <section class="estadisticas-seccion" aria-label="Estadísticas de veterinarios y citas">
+        <section class="estadisticas-seccion" aria-label="Estadísticas de veterinarios">
           <button type="button" class="pestana-estadisticas" id="veterinarios-pestana-estadisticas"
                   aria-expanded="false" aria-controls="veterinarios-panel-estadisticas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 19v-7M12 19V5M18.5 19v-4.5"/><path d="M3 21h18"/></svg><span>Estadísticas</span><span class="flecha-desplegable" aria-hidden="true"></span>
@@ -333,26 +333,7 @@
         <div class="tarjeta barra-de-herramientas">
           <div class="campo-simple expandible">
             <label for="veterinarios-buscar">Buscar</label>
-            <div class="fila-de-busqueda">
-              <select id="veterinarios-campo" aria-label="Buscar por">
-                <option value="veterinario">Por veterinario</option>
-                <option value="cliente">Por cliente</option>
-              </select>
-              <input id="veterinarios-buscar" type="search" placeholder="Nombre del veterinario…" autocomplete="off" />
-            </div>
-          </div>
-          <div class="campo-simple filtro-fechas" id="veterinarios-fechas" data-atajos="hoy,semana,mes" data-futuro="true">
-            <span class="etiqueta-del-campo" id="veterinarios-fechas-etiqueta">Fecha de la cita</span>
-            <div class="rango-fechas" role="group" aria-labelledby="veterinarios-fechas-etiqueta">
-              <button type="button" class="rango-disparador" aria-haspopup="dialog" aria-expanded="false" aria-controls="veterinarios-fechas-calendario">
-                <span class="rango-icono-caja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>
-                <span class="rango-texto">Todas las fechas</span>
-                <span class="flecha-desplegable" aria-hidden="true"></span>
-              </button>
-              <button id="veterinarios-fechas-borrar" class="rango-borrar" type="button" aria-label="Quitar filtro de fechas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
-              <input id="veterinarios-fecha-desde" type="hidden">
-              <input id="veterinarios-fecha-hasta" type="hidden">
-            </div>
+            <input id="veterinarios-buscar" type="search" placeholder="Nombre, documento, tarjeta, correo o especialidad…" autocomplete="off" />
           </div>
           <div class="campo-simple">
             <label for="veterinarios-filtro-estado">Estado</label>
@@ -372,13 +353,13 @@
             <table id="veterinarios-tabla" hidden>
               <thead>
                 <tr>
+                  <th>ID</th>
                   <th>Veterinario</th>
+                  <th>Documento</th>
                   <th>Especialidad</th>
-                  <th>Fecha de la cita</th>
-                  <th>Mascota</th>
-                  <th>Cliente</th>
-                  <th>Motivo</th>
-                  <th>Estado cita</th>
+                  <th>Contacto</th>
+                  <th>Contratación</th>
+                  <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
               </thead>

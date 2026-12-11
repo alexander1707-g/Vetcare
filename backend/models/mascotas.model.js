@@ -6,6 +6,7 @@ import {
   LISTAR_MASCOTAS,
   OBTENER_MASCOTA,
   EXISTE_CLIENTE,
+  EXISTE_RAZA,
   BUSCAR_ESPECIE,
   INSERTAR_ESPECIE,
   BUSCAR_RAZA,
@@ -52,6 +53,13 @@ export const buscarMascotaPorId = async (id) => {
  * @returns {Promise<boolean>}
  */
 export const existeCliente = async (id) => (await query(EXISTE_CLIENTE, [id])).length > 0;
+
+/**
+ * Indica si existe una raza.
+ * @param {number} id
+ * @returns {Promise<boolean>}
+ */
+export const existeRaza = async (id) => (await query(EXISTE_RAZA, [id])).length > 0;
 
 /**
  * Devuelve el id de la raza a partir de los nombres; crea la especie o la raza si no existen.

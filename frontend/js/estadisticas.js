@@ -159,9 +159,9 @@ function actualizarEstadisticasDeMascotas(mascotas) {
 }
 
 /* ---------------------------------------------------------------------
-   Estadísticas de VETERINARIOS Y CITAS
-   El listado está paginado en el servidor, así que las cifras salen de los
-   reportes del backend (citas por veterinario y citas recientes).
+   Estadísticas de VETERINARIOS
+   El listado está paginado en el servidor, así que las cifras vienen
+   de GET /api/veterinarios/resumen (totales y veterinarios por especialidad).
    --------------------------------------------------------------------- */
 let numeroDeUltimaCargaDeEstadisticasDeVeterinarios = 0;
 
@@ -171,30 +171,28 @@ async function cargarEstadisticasDeVeterinarios() {
   pintarEstadisticas(contenedor, '<p class="grafico-vacio">Calculando estadísticas…</p>');
 
   try {
-    const [porVeterinario, recientes] = await Promise.all([
-      pedirALaApi('/api/reportes/veterinarios/citas-por-veterinario').then(exigirRespuestaCorrecta),
-      pedirALaApi('/api/reportes/veterinarios/citas-recientes').then(exigirRespuestaCorrecta),
-    ]);
+    const resumen = exigirRespuestaCorrecta(await pedirALaApi('/api/veterinarios/resumen')).data;
     if (numero !== numeroDeUltimaCargaDeEstadisticasDeVeterinarios) return;
 
-    const veterinarios = porVeterinario.data;
-    const citas = recientes.data;
-    const totalDeCitas = veterinarios.reduce((suma, v) => suma + (Number(v.total_appointments) || 0), 0);
-    const conCitas = veterinarios.filter((v) => Number(v.total_appointments) > 0).length;
-    const completadas = citas.filter((c) => c.status === 'Completada').length;
+    if (!resumen.total) {
+      pintarEstadisticas(contenedor, '<p class="grafico-vacio">Todavía no hay veterinarios registrados.</p>');
+      return;
+    }
 
     pintarEstadisticas(contenedor,
       dibujarTarjetasDeResumen([
-        { etiqueta: 'Veterinarios', valor: formatearNumero(veterinarios.length), nota: `${formatearNumero(conCitas)} con citas` },
-        { etiqueta: 'Citas totales', valor: formatearNumero(totalDeCitas), nota: 'en todo el historial' },
-        { etiqueta: 'Promedio por veterinario', valor: veterinarios.length ? formatearNumero(totalDeCitas / veterinarios.length, 1) : '—', nota: 'citas' },
-        { etiqueta: 'Completadas recientes', valor: citas.length ? `${Math.round((completadas / citas.length) * 100)}%` : '—', nota: `de las últimas ${formatearNumero(citas.length)} citas` },
+        { etiqueta: 'Veterinarios', valor: formatearNumero(resumen.total), nota: 'registrados' },
+        { etiqueta: 'Activos', valor: formatearNumero(resumen.activos), nota: `${Math.round((resumen.activos / resumen.total) * 100)}% del total` },
+        { etiqueta: 'Inactivos', valor: formatearNumero(resumen.inactivos), nota: `${Math.round((resumen.inactivos / resumen.total) * 100)}% del total` },
+        { etiqueta: 'Especialidades', valor: formatearNumero(resumen.especialidades), nota: 'con veterinarios' },
       ]) +
       `<div class="graficos">` +
-        dibujarBarras('Citas por veterinario', 'los 6 con más citas',
-          veterinarios.map((v) => ({ etiqueta: v.veterinarian, valor: Number(v.total_appointments) })), { maximo: 6 }) +
-        dibujarDona('Estado de las citas', 'últimas 50 citas', contarPor(citas, (c) => c.status)) +
-        dibujarBarras('Citas por especialidad', 'últimas 50 citas', contarPor(citas, (c) => c.specialty), { maximo: 6 }) +
+        dibujarBarras('Por especialidad', 'los 6 con más veterinarios',
+          resumen.por_especialidad.map((e) => ({ etiqueta: e.specialty, valor: Number(e.total) })), { maximo: 6 }) +
+        dibujarDona('Por estado', '', [
+          { etiqueta: 'Activos', valor: resumen.activos },
+          { etiqueta: 'Inactivos', valor: resumen.inactivos },
+        ]) +
       `</div>`);
   } catch (error) {
     if (numero !== numeroDeUltimaCargaDeEstadisticasDeVeterinarios) return;

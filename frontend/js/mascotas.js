@@ -31,10 +31,9 @@ const filtroDeFechasDeMascotas = crearFiltroDeFechas({
   alCambiar: () => irAPaginaDeMascotas(1),
 });
 
-// Si tu backend tiene un endpoint con TODAS las razas, escribe aquí su ruta (ej. '/api/razas').
-// Debe responder { ok: true, data: [{ id, name, species }] }. Si es null, la lista se arma
-// con las razas de las mascotas ya registradas.
-const RUTA_DE_RAZAS = null;
+// Endpoint del backend con TODAS las razas: responde { ok: true, data: [{ id, name, species }] }.
+// Si falla (o si es null), la lista se arma con las razas de las mascotas ya registradas.
+const RUTA_DE_RAZAS = '/api/razas';
 let razasDisponibles = []; // [{ id, name, species }]
 
 // Campos que tienen un mensaje de error propio debajo.
@@ -84,7 +83,7 @@ async function cargarMascotas() {
 
   try {
     const contenidoJson = exigirRespuestaCorrecta(await pedirALaApi('/api/mascotas'));
-    todasLasMascotas = [...contenidoJson.data].sort((a, b) => b.id - a.id); // las nuevas arriba
+    todasLasMascotas = [...contenidoJson.data].sort((a, b) => b.id - a.id); // las nuevas van primero
     await cargarRazas();
     dibujarOpcionesDeCliente();
     dibujarMascotas();
@@ -238,6 +237,15 @@ function irAPaginaDeMascotas(pagina) {
   dibujarMascotas();
 }
 
+// Quita la búsqueda y los filtros y vuelve a la página 1, para que una mascota recién
+// creada siempre se vea en la primera fila (un filtro o la página 3 la esconderían).
+function prepararVistaParaVerLoNuevo() {
+  obtenerElementoPorId('mascotas-buscar').value = '';
+  obtenerElementoPorId('mascotas-filtro-estado').value = '';
+  filtroDeFechasDeMascotas.limpiar();
+  paginaDeMascotas = 1;
+}
+
 /* ---------------------------------------------------------------------
    Formulario: abrir, cerrar y limpiar
    --------------------------------------------------------------------- */
@@ -387,6 +395,7 @@ async function guardarMascota(evento) {
     exigirRespuestaCorrecta(await pedirALaApi(ruta, { metodo: estaEditando ? 'PUT' : 'POST', cuerpo: datos }));
     mostrarNotificacion(estaEditando ? 'Mascota actualizada correctamente' : 'Mascota creada correctamente');
     cerrarFormularioDeMascota();
+    if (!estaEditando) prepararVistaParaVerLoNuevo();
     await cargarMascotas();
   } catch (error) {
     // El backend puede devolver una lista de errores (ej. "El cliente con id 99 no existe").

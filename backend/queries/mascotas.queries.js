@@ -29,14 +29,17 @@ const SELECT_MASCOTA = `
   INNER JOIN vetcare.species sp ON b.species_id = sp.id
 `;
 
-/** Lista todas las mascotas. */
-export const LISTAR_MASCOTAS = `${SELECT_MASCOTA} ORDER BY p.id ASC`;
+/** Lista todas las mascotas, la más reciente primero. */
+export const LISTAR_MASCOTAS = `${SELECT_MASCOTA} ORDER BY p.id DESC`;
 
 /** Busca una mascota por id. Parámetros: $1 = id. */
 export const OBTENER_MASCOTA = `${SELECT_MASCOTA} WHERE p.id = $1`;
 
 /** Comprueba que exista un cliente. Parámetros: $1 = id del cliente. */
 export const EXISTE_CLIENTE = `SELECT 1 FROM vetcare.clients WHERE id = $1`;
+
+/** Comprueba que exista una raza. Parámetros: $1 = id de la raza. */
+export const EXISTE_RAZA = `SELECT 1 FROM vetcare.breeds WHERE id = $1`;
 
 /** Busca una especie sin distinguir mayúsculas. Parámetros: $1 = nombre. */
 export const BUSCAR_ESPECIE = `SELECT id FROM vetcare.species WHERE LOWER(name) = LOWER($1) LIMIT 1`;

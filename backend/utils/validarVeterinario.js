@@ -132,6 +132,8 @@ export const validarVeterinario = (
         errores.hire_date = 'La fecha de contratación es obligatoria';
     } else if (!fechaReal(datos.hire_date)) {
         errores.hire_date = 'Fecha no válida (use AAAA-MM-DD)';
+    } else if (datos.hire_date < '1900-01-01') {
+        errores.hire_date = 'La fecha no puede ser anterior a 1900';
     } else if (datos.hire_date > fechaActual()) {
         errores.hire_date = 'La fecha no puede ser futura';
     }

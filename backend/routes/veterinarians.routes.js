@@ -3,6 +3,7 @@ import {
     obtenerVeterinarios,
     obtenerVeterinarioPorId,
     obtenerEspecialidades,
+    obtenerResumen,
     registrarVeterinario,
     actualizarVeterinario,
     desactivarVeterinarioPorId,
@@ -16,6 +17,9 @@ router.get('/', obtenerVeterinarios);
 
 // GET: listar especialidades para los formularios.
 router.get('/especialidades', obtenerEspecialidades);
+
+// GET: totales y veterinarios por especialidad (estadísticas).
+router.get('/resumen', obtenerResumen);
 
 // GET: obtener un veterinario por su identificador.
 router.get('/:id', obtenerVeterinarioPorId);
