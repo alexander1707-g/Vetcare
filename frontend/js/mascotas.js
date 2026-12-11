@@ -31,6 +31,12 @@ const filtroDeFechasDeMascotas = crearFiltroDeFechas({
   alCambiar: () => irAPaginaDeMascotas(1),
 });
 
+// Si tu backend tiene un endpoint con TODAS las razas, escribe aquí su ruta (ej. '/api/razas').
+// Debe responder { ok: true, data: [{ id, name, species }] }. Si es null, la lista se arma
+// con las razas de las mascotas ya registradas.
+const RUTA_DE_RAZAS = null;
+let razasDisponibles = []; // [{ id, name, species }]
+
 // Campos que tienen un mensaje de error propio debajo.
 const camposDeLaMascota = ['name', 'sex', 'client_id', 'breed_id', 'birth_date', 'weight_kg', 'color'];
 
@@ -49,6 +55,7 @@ async function cargarMascotas() {
   try {
     const contenidoJson = exigirRespuestaCorrecta(await pedirALaApi('/api/mascotas'));
     todasLasMascotas = [...contenidoJson.data].sort((a, b) => b.id - a.id); // las nuevas arriba
+    await cargarRazas();
     dibujarMascotas();
   } catch (error) {
     obtenerElementoPorId('mascotas-tabla').hidden = true;
@@ -57,6 +64,46 @@ async function cargarMascotas() {
   } finally {
     botonActualizar.disabled = false;
   }
+}
+
+/* ---------------------------------------------------------------------
+   Razas: el formulario muestra el nombre de la raza (no su ID numérico)
+   --------------------------------------------------------------------- */
+async function cargarRazas() {
+  const porId = new Map();
+  if (RUTA_DE_RAZAS) {
+    try {
+      exigirRespuestaCorrecta(await pedirALaApi(RUTA_DE_RAZAS)).data
+        .forEach((raza) => porId.set(raza.id, { id: raza.id, name: raza.name, species: raza.species || '' }));
+    } catch { /* si falla, se usan las razas de las mascotas */ }
+  }
+  todasLasMascotas.forEach((m) => {
+    if (m.breed_id != null && !porId.has(m.breed_id)) porId.set(m.breed_id, { id: m.breed_id, name: m.breed, species: m.species || '' });
+  });
+  razasDisponibles = [...porId.values()];
+  dibujarOpcionesDeRaza();
+}
+
+// Llena el selector agrupando por especie y conserva la raza elegida.
+function dibujarOpcionesDeRaza() {
+  const selector = obtenerElementoPorId('mascota-breed_id');
+  const seleccionada = selector.value;
+  const porEspecie = new Map();
+  razasDisponibles.forEach((raza) => {
+    const clave = raza.species || 'Otras';
+    if (!porEspecie.has(clave)) porEspecie.set(clave, []);
+    porEspecie.get(clave).push(raza);
+  });
+  selector.innerHTML = '<option value="">Selecciona…</option>' +
+    [...porEspecie.entries()]
+      .sort(([a], [b]) => a.localeCompare(b, 'es'))
+      .map(([especie, razas]) =>
+        `<optgroup label="${escaparHtml(especie)}">` +
+        razas.sort((a, b) => a.name.localeCompare(b.name, 'es'))
+          .map((raza) => `<option value="${raza.id}">${escaparHtml(raza.name)}</option>`).join('') +
+        '</optgroup>')
+      .join('');
+  selector.value = seleccionada;
 }
 
 // Aplica la búsqueda y el filtro de estado sobre la lista completa.
@@ -258,7 +305,7 @@ function leerYValidarMascota() {
   if (!Number.isInteger(client_id) || client_id < 1) errores.client_id = 'Escribe un ID de cliente válido (entero positivo).';
 
   const breed_id = Number(valorDe('breed_id'));
-  if (!Number.isInteger(breed_id) || breed_id < 1) errores.breed_id = 'Escribe un ID de raza válido (entero positivo).';
+  if (!Number.isInteger(breed_id) || breed_id < 1) errores.breed_id = 'Selecciona la raza.';
 
   const birth_date = valorDe('birth_date');
   if (birth_date && birth_date > obtenerFechaActualComoTexto()) errores.birth_date = 'La fecha no puede ser futura.';
