@@ -41,6 +41,36 @@ let razasDisponibles = []; // [{ id, name, species }]
 const camposDeLaMascota = ['name', 'sex', 'client_id', 'breed_id', 'birth_date', 'weight_kg', 'color'];
 
 /* ---------------------------------------------------------------------
+   Clientes: el formulario muestra "Nombre — Cliente #ID" (no solo el número).
+   La lista se arma con los dueños de las mascotas ya registradas; si el cliente
+   todavía no tiene mascotas, se puede escribir su ID numérico directamente.
+   --------------------------------------------------------------------- */
+let clientesDisponibles = []; // [{ id, name }]
+
+const etiquetaDeCliente = (id, nombre) => (nombre ? `${nombre} — Cliente #${id}` : `Cliente #${id}`);
+
+function dibujarOpcionesDeCliente() {
+  const porId = new Map();
+  todasLasMascotas.forEach((m) => {
+    if (m.client_id != null && !porId.has(m.client_id)) porId.set(m.client_id, { id: m.client_id, name: m.client_name || '' });
+  });
+  clientesDisponibles = [...porId.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  obtenerElementoPorId('mascota-clientes-lista').innerHTML = clientesDisponibles
+    .map((c) => `<option value="${escaparHtml(etiquetaDeCliente(c.id, c.name))}"></option>`)
+    .join('');
+}
+
+// Acepta lo que elige de la lista, un ID escrito ("3", "#3") o el nombre exacto de un cliente.
+function obtenerIdDeClienteEscrito(texto) {
+  const limpio = texto.trim();
+  if (/^#?\d+$/.test(limpio)) return Number(limpio.replace('#', ''));
+  const conNumeral = limpio.match(/#(\d+)\s*$/);
+  if (conNumeral) return Number(conNumeral[1]);
+  const coincidencias = clientesDisponibles.filter((c) => c.name.trim().toLowerCase() === limpio.toLowerCase());
+  return coincidencias.length === 1 ? coincidencias[0].id : NaN;
+}
+
+/* ---------------------------------------------------------------------
    R - LEER: pedir la lista al backend y dibujarla
    --------------------------------------------------------------------- */
 async function cargarMascotas() {
@@ -56,6 +86,7 @@ async function cargarMascotas() {
     const contenidoJson = exigirRespuestaCorrecta(await pedirALaApi('/api/mascotas'));
     todasLasMascotas = [...contenidoJson.data].sort((a, b) => b.id - a.id); // las nuevas arriba
     await cargarRazas();
+    dibujarOpcionesDeCliente();
     dibujarMascotas();
   } catch (error) {
     obtenerElementoPorId('mascotas-tabla').hidden = true;
@@ -269,7 +300,7 @@ function iniciarEdicionDeMascota(identificador) {
 
   obtenerElementoPorId('mascota-name').value = mascota.name;
   obtenerElementoPorId('mascota-sex').value = mascota.sex;
-  obtenerElementoPorId('mascota-client_id').value = mascota.client_id;
+  obtenerElementoPorId('mascota-client_id').value = etiquetaDeCliente(mascota.client_id, mascota.client_name);
   obtenerElementoPorId('mascota-breed_id').value = mascota.breed_id;
   obtenerElementoPorId('mascota-birth_date').value = mascota.birth_date || '';
   obtenerElementoPorId('mascota-weight_kg').value = mascota.weight_kg ?? '';
@@ -299,8 +330,8 @@ function leerYValidarMascota() {
   const sex = valorDe('sex');
   if (!sex) errores.sex = 'Selecciona el sexo.';
 
-  const client_id = Number(valorDe('client_id'));
-  if (!Number.isInteger(client_id) || client_id < 1) errores.client_id = 'Escribe un ID de cliente válido (entero positivo).';
+  const client_id = obtenerIdDeClienteEscrito(valorDe('client_id'));
+  if (!Number.isInteger(client_id) || client_id < 1) errores.client_id = 'Elige un cliente de la lista o escribe su ID (entero positivo).';
 
   const breed_id = Number(valorDe('breed_id'));
   if (!Number.isInteger(breed_id) || breed_id < 1) errores.breed_id = 'Selecciona la raza.';

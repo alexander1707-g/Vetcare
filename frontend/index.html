@@ -126,8 +126,9 @@
                 </div>
 
                 <div class="campo-formulario" id="mascota-client_id-contenedor">
-                  <label for="mascota-client_id">ID del cliente (dueño) <span class="requerido" aria-hidden="true">*</span></label>
-                  <input id="mascota-client_id" name="client_id" type="number" min="1" step="1" placeholder="Ej. 1">
+                  <label for="mascota-client_id">Cliente (dueño) <span class="requerido" aria-hidden="true">*</span></label>
+                  <input id="mascota-client_id" name="client_id" type="text" list="mascota-clientes-lista" placeholder="Busca por nombre o escribe el ID" autocomplete="off">
+                  <datalist id="mascota-clientes-lista"></datalist>
                   <p class="campo-error" id="mascota-client_id-error" role="alert"></p>
                 </div>
 
@@ -456,17 +457,32 @@
                 </div>
               </div>
               <p id="reporte-estado" class="texto-tenue"></p>
+              <div class="barra-de-herramientas reporte-barra">
+                <div class="campo-simple expandible reporte-busqueda">
+                  <label for="reporte-buscar">Buscar en este reporte</label>
+                  <div class="fila-de-busqueda">
+                    <input id="reporte-buscar" type="search" placeholder="Escribe para filtrar las filas…" autocomplete="off">
+                    <button id="reporte-limpiar-busqueda" class="boton boton-fantasma" type="button">Limpiar</button>
+                  </div>
+                </div>
+                <div class="campo-simple filtro-fechas" id="reporte-fechas" data-atajos="hoy,semana,mes,anio" data-futuro="true" hidden>
+                  <span class="etiqueta-del-campo" id="reporte-fechas-etiqueta">Fecha</span>
+                  <div class="rango-fechas" role="group" aria-labelledby="reporte-fechas-etiqueta">
+                    <button type="button" class="rango-disparador" aria-haspopup="dialog" aria-expanded="false" aria-controls="reporte-fechas-calendario">
+                      <span class="rango-icono-caja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>
+                      <span class="rango-texto">Todas las fechas</span>
+                      <span class="flecha-desplegable" aria-hidden="true"></span>
+                    </button>
+                    <button id="reporte-fechas-borrar" class="rango-borrar" type="button" aria-label="Quitar filtro de fechas" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+                    <input id="reporte-fecha-desde" type="hidden">
+                    <input id="reporte-fecha-hasta" type="hidden">
+                  </div>
+                </div>
+              </div>
               <div id="reporte-panel-estadisticas" class="reporte-estadisticas" hidden>
                 <div class="estadisticas" id="reporte-estadisticas" aria-live="polite"></div>
               </div>
               <div id="reporte-contenido-tabla">
-              <div class="campo-simple reporte-busqueda">
-                <label for="reporte-buscar">Buscar en este reporte</label>
-                <div class="fila-de-busqueda">
-                  <input id="reporte-buscar" type="search" placeholder="Escribe para filtrar las filas…" autocomplete="off">
-                  <button id="reporte-limpiar-busqueda" class="boton boton-fantasma" type="button">Limpiar</button>
-                </div>
-              </div>
               <p id="reporte-sin-resultados" class="texto-tenue" hidden></p>
               <div class="envoltorio-de-tabla">
                 <table id="reporte-tabla" hidden><thead id="reporte-encabezado"></thead><tbody id="reporte-cuerpo"></tbody></table>

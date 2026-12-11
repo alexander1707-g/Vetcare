@@ -234,6 +234,9 @@ tbody tr:hover { background: #f8fafc; }
 .reporte-busqueda { margin: 4px 0 12px; }
 .reporte-busqueda input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; color: #1f2933; }
 .reporte-busqueda input:focus { outline: 2px solid #2563eb; outline-offset: 1px; border-color: #2563eb; }
+.reporte-barra { margin: 4px 0 16px; }
+.reporte-barra .reporte-busqueda { margin: 0; }
+.reporte-barra .filtro-fechas[hidden] { display: none; }
 
 /* ---------- Campos obligatorios y registro ---------- */
 .requerido { color: #d92d20; font-weight: 700; }
@@ -459,7 +462,7 @@ body.menu-abierto { overflow: hidden; }
 .pestana:hover { color: #1d4ed8; }
 .pestana[aria-pressed="true"] { background: #fff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15, 23, 42, .18); }
 .pestana:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
-.reporte-estadisticas { margin: 4px 0 20px; padding-bottom: 20px; border-bottom: 1px dashed #d5dde8; animation: entrada-de-notificacion .3s ease; }
+.reporte-estadisticas { margin: 0 0 20px; padding-bottom: 20px; border-bottom: 1px dashed #d5dde8; animation: entrada-de-notificacion .3s ease; }
 
 @media (max-width: 760px) {
   .pestana span { display: none; }

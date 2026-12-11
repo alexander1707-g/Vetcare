@@ -40,21 +40,62 @@ let paginaDelReporte = 1;
 let tablaVisible = true;
 let estadisticasVisibles = true;
 let hayReporteConDatos = false;
+let columnaDeFechaDelReporte = null; // columna de fecha que usa el filtro (null = el reporte no tiene fechas)
+
+// Filtro por fechas (rango Desde / Hasta). Solo aparece en los reportes que tienen una columna de fecha.
+const filtroDeFechasDelReporte = crearFiltroDeFechas({
+  identificadorDelContenedor: 'reporte-fechas',
+  identificadorDesde: 'reporte-fecha-desde',
+  identificadorHasta: 'reporte-fecha-hasta',
+  identificadorBorrar: 'reporte-fechas-borrar',
+  alCambiar: () => filtrarFilasDelReporte(),
+});
+
+// Primera columna cuyos valores son todos fechas (AAAA-MM-DD o ISO con hora).
+function detectarColumnaDeFechaDelReporte() {
+  return columnasDelReporte.find((columna) => {
+    const valores = filasCompletasDelReporte.map((fila) => fila[columna]).filter((v) => v != null && v !== '');
+    return valores.length > 0 && valores.every((v) => typeof v === 'string' && PATRON_FECHA_ISO.test(v));
+  }) || null;
+}
+
+// Fecha de una celda como AAAA-MM-DD en hora local (las fechas sin hora se dejan tal cual).
+function fechaDeLaCeldaComoTexto(valor) {
+  const texto = String(valor ?? '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) return texto;
+  const fecha = new Date(texto);
+  return Number.isNaN(fecha.getTime()) ? '' : fechaLocalComoTexto(fecha);
+}
+
+// Muestra el filtro de fechas solo si el reporte tiene una columna de fecha.
+function prepararFiltroDeFechasDelReporte() {
+  columnaDeFechaDelReporte = detectarColumnaDeFechaDelReporte();
+  obtenerElementoPorId('reporte-fechas').hidden = !columnaDeFechaDelReporte;
+  if (columnaDeFechaDelReporte) {
+    obtenerElementoPorId('reporte-fechas-etiqueta').textContent = ETIQUETAS_DE_COLUMNAS[columnaDeFechaDelReporte] || columnaDeFechaDelReporte;
+  }
+}
 
 // Texto sin tildes y en minúsculas, para buscar sin importar mayúsculas ni acentos.
 const normalizarParaBuscar = (texto) =>
   String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-// Deja en filasDelReporte solo las filas que contienen el texto buscado en cualquier columna.
+// Deja en filasDelReporte solo las filas que contienen el texto buscado en cualquier columna
+// y que caen dentro del rango de fechas elegido.
 function filtrarFilasDelReporte() {
   const termino = normalizarParaBuscar(obtenerElementoPorId('reporte-buscar').value.trim());
-  filasDelReporte = !termino
-    ? filasCompletasDelReporte
-    : filasCompletasDelReporte.filter((fila) =>
-        columnasDelReporte.some((c) => {
-          const valor = typeof fila[c] === 'boolean' ? (fila[c] ? 'Activo' : 'Inactivo') : fila[c];
-          return normalizarParaBuscar(valor).includes(termino);
-        }));
+  const { desde, hasta } = filtroDeFechasDelReporte.obtener();
+  const filtraPorFecha = Boolean(columnaDeFechaDelReporte) && Boolean(desde || hasta);
+  filasDelReporte = filasCompletasDelReporte.filter((fila) => {
+    const coincideConElTexto = !termino || columnasDelReporte.some((c) => {
+      const valor = typeof fila[c] === 'boolean' ? (fila[c] ? 'Activo' : 'Inactivo') : fila[c];
+      return normalizarParaBuscar(valor).includes(termino);
+    });
+    if (!coincideConElTexto) return false;
+    if (!filtraPorFecha) return true;
+    const fecha = fechaDeLaCeldaComoTexto(fila[columnaDeFechaDelReporte]);
+    return Boolean(fecha) && (!desde || fecha >= desde) && (!hasta || fecha <= hasta);
+  });
   paginaDelReporte = 1;
   actualizarEstadisticasDelReporte(filasDelReporte, columnasDelReporte, filasCompletasDelReporte.length);
   dibujarPaginaDelReporte();
@@ -68,7 +109,10 @@ function dibujarPaginaDelReporte() {
     obtenerElementoPorId('reporte-contador').hidden = true;
     obtenerElementoPorId('reporte-paginacion').hidden = true;
     mensajeSinResultados.hidden = false;
-    mensajeSinResultados.textContent = `Ninguna fila coincide con "${obtenerElementoPorId('reporte-buscar').value.trim()}".`;
+    const textoBuscado = obtenerElementoPorId('reporte-buscar').value.trim();
+    mensajeSinResultados.textContent = textoBuscado
+      ? `Ninguna fila coincide con "${textoBuscado}".`
+      : 'Ninguna fila coincide con el rango de fechas elegido.';
     hayReporteConDatos = true;
     aplicarVisibilidadDeLaTabla();
     return;
@@ -130,6 +174,9 @@ async function cargarReporte(indice) {
   obtenerElementoPorId('reporte-paginacion').hidden = true;
   hayReporteConDatos = false;
   obtenerElementoPorId('reporte-buscar').value = '';
+  filtroDeFechasDelReporte.limpiar();
+  columnaDeFechaDelReporte = null;
+  obtenerElementoPorId('reporte-fechas').hidden = true;
   obtenerElementoPorId('reporte-sin-resultados').hidden = true;
   aplicarVisibilidadDeLaTabla();
   tabla.hidden = true;
@@ -149,6 +196,7 @@ async function cargarReporte(indice) {
     filasDelReporte = filasCompletasDelReporte;
     paginaDelReporte = 1;
     estado.hidden = true;
+    prepararFiltroDeFechasDelReporte();
     actualizarEstadisticasDelReporte(filasDelReporte, columnasDelReporte, filasCompletasDelReporte.length);
     dibujarPaginaDelReporte();
   } catch (error) {
