@@ -11,6 +11,7 @@
     #estado-autenticacion { max-width: 34rem; margin: 15vh auto; padding: 1.5rem; text-align: center; }
     #estado-autenticacion[hidden], #aplicacion[hidden] { display: none; }
   </style>
+  <script src="js/tema.js"></script>
   <script src="js/sesion.js"></script>
   <script src="js/env.js"></script>
   <script src="js/config.js"></script>
@@ -71,10 +72,13 @@
             <small id="usuario-correo"></small>
           </div>
         </div>
-        <button id="boton-cerrar-sesion" class="boton-cerrar-sesion" type="button">
-          <span>Cerrar sesión</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>
-        </button>
+        <div class="sesion-acciones">
+          <button id="boton-cerrar-sesion" class="boton-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>
+          </button>
+          <button id="boton-tema" class="boton-tema" type="button" aria-label="Activar modo oscuro" title="Activar modo oscuro"></button>
+        </div>
       </div>
     </aside>
 
@@ -102,7 +106,6 @@
             <form id="formulario-mascota" class="tarjeta formulario-mascota" novalidate>
               <div class="formulario-encabezado">
                 <h2 id="mascota-formulario-titulo">➕ Registrar nueva mascota</h2>
-                <p class="texto-tenue texto-pequeno" id="mascota-formulario-ayuda">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.</p>
               </div>
 
               <div class="formulario-cuadricula">
@@ -283,7 +286,6 @@
             <form id="formulario-crear" class="tarjeta formulario-veterinario" novalidate>
               <div class="formulario-encabezado">
                 <h2>➕ Registrar nuevo veterinario</h2>
-                <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/veterinarios</code>.</p>
               </div>
               <div class="formulario-cuadricula" id="campos-formulario-crear"></div>
               <div class="formulario-acciones">
@@ -302,7 +304,6 @@
               <form id="formulario-editar" novalidate>
                 <div class="formulario-encabezado">
                   <h2>✏️ Editando a <span id="editar-nombre-del-veterinario"></span></h2>
-                  <p class="texto-tenue texto-pequeno">Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán los cambios con <code>PUT /api/veterinarios/:id</code>.</p>
                 </div>
                 <div class="formulario-cuadricula" id="campos-formulario-editar"></div>
                 <div class="formulario-acciones">

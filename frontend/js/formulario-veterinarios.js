@@ -28,11 +28,10 @@ function construirCamposDelFormulario(prefijo) {
         const bloqueado = prefijo === 'editar' && camposBloqueadosAlEditar.includes(campo.nombre);
         return `
       <div class="campo-formulario${bloqueado ? ' campo-bloqueado' : ''}" id="${prefijo}-${campo.nombre}-contenedor">
-        <label for="${prefijo}-${campo.nombre}">${campo.etiqueta} <span class="requerido" aria-hidden="true">*</span>${bloqueado ? `<span class="insignia-bloqueado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Solo lectura</span>` : ''}</label>
+        <label for="${prefijo}-${campo.nombre}">${campo.etiqueta} <span class="requerido" aria-hidden="true">*</span></label>
         <input id="${prefijo}-${campo.nombre}" name="${campo.nombre}" type="${campo.tipo}" aria-required="true"
                placeholder="${campo.marcadorDePosicion}" autocomplete="${campo.autocompletar}"
-               ${bloqueado ? `disabled aria-describedby="${prefijo}-${campo.nombre}-nota" title="Este dato es único y no se puede modificar"` : ''}>
-        ${bloqueado ? `<p class="campo-nota" id="${prefijo}-${campo.nombre}-nota">Es un dato único y no se puede modificar.</p>` : ''}
+               ${bloqueado ? 'disabled' : ''}>
         <p class="campo-error" id="${prefijo}-${campo.nombre}-error" role="alert"></p>
       </div>`;
       }

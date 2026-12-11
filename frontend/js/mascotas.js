@@ -255,7 +255,6 @@ function iniciarCreacionDeMascota() {
 
   obtenerElementoPorId('panel-formulario-mascota').classList.remove('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = '➕ Registrar nueva mascota';
-  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = 'Los campos con <span class="requerido" aria-hidden="true">*</span> son obligatorios. Se enviarán con <code>POST /api/mascotas</code>.';
   obtenerElementoPorId('boton-guardar-mascota').textContent = 'Guardar mascota';
   abrirFormularioDeMascota();
 }
@@ -281,7 +280,6 @@ function iniciarEdicionDeMascota(identificador) {
 
   obtenerElementoPorId('panel-formulario-mascota').classList.add('editando');
   obtenerElementoPorId('mascota-formulario-titulo').textContent = `✏️ Editando a ${mascota.name}`;
-  obtenerElementoPorId('mascota-formulario-ayuda').innerHTML = `Se enviarán los cambios con <code>PUT /api/mascotas/${mascota.id}</code>.`;
   obtenerElementoPorId('boton-guardar-mascota').textContent = 'Guardar cambios';
   obtenerElementoPorId('panel-formulario-mascota').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
